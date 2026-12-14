@@ -116,7 +116,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
 
 <script>
 const PHONE="963955400924";
-const TABS=[["","الكل"],["new","هواتف جديدة"],["used","هواتف مستعملة"],["acc","إكسسوارات"],["case","كفرات"],["stk","ستكرات"],["#fix","صيانة"],["#trade","تبديل"]];
+const TABS=[["","الكل"],["new","هواتف جديدة"],["used","هواتف مستعملة"],["acc","إكسسوارات"],["case","كفرات"],["#fix","صيانة"],["#trade","تبديل"]];
 const $=id=>document.getElementById(id);
 let ITEMS=[],cat="",state="loading";
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
@@ -130,7 +130,7 @@ function render(){
   $("grid").replaceChildren(...list.map(i=>{
     const c=el("article","card"),st=el("div","stage");
     if(i.img){const m=el("img");m.src=i.img;m.alt=i.name;m.loading="lazy";st.append(m)}
-    else if(!isPhone(i))st.append(el("div","acc",{acc:"إكسسوار",case:"كفر",stk:"ستكر"}[i.cat]||"منتج"));
+    else if(!isPhone(i))st.append(el("div","acc",{acc:"إكسسوار",case:"كفر"}[i.cat]||"منتج"));
     else{const p=el("div","phone");p.style.setProperty("--a","#b9c6ff");p.style.setProperty("--b","#3346a0");st.append(p)}
     c.append(st,el("h3","",i.name),el("div","meta",[i.cat==="used"?"مستعمل":"",i.info].filter(Boolean).join("، ")));
     if(i.batt){const bar=el("div","batt"),f=el("i");f.style.width=i.batt+"%";bar.append(f);c.append(el("div","meta","البطارية "+i.batt+"%"),bar)}
