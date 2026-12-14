@@ -147,6 +147,7 @@ TABS.forEach(([k,n])=>{const t=el("button","",n);t.dataset.k=k;
 document.querySelectorAll("[data-wa]").forEach(a=>wa(a,a.dataset.wa));
 function trade(){wa($("tradeBtn"),"طلب تبديل من موقع Siri\nالجهاز: "+$("tModel").value+"\nالبطارية: "+($("tBatt").value?$("tBatt").value+"%":"ما بعرف")+"\nالحالة: "+$("tState").value)}
 $("tradeForm").addEventListener("input",trade);trade();
+$("tradeBtn").addEventListener("click",e=>{if(!$("tModel").value.trim()){e.preventDefault();$("tModel").placeholder="اكتب نوع جهازك أول";$("tModel").focus()}});
 ["q","brand","sort"].forEach(i=>$(i).addEventListener("input",render));
 setCat("");
 function clock(){const h=Number(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:"Asia/Damascus"}).format(new Date()));$("open").textContent=h>=12&&h<22?"مفتوح هلأ.":"مسكّر هلأ."}

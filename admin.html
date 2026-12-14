@@ -70,6 +70,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
   <h1>إدارة محل Siri</h1>
   <section class="box" id="login" style="margin-top:14px">
     <form id="loginForm"><label>مفتاح الدخول<input id="token" type="password" required autocomplete="off"></label><button class="primary">دخول</button></form>
+    <p class="note" id="loginErr" role="alert"></p>
   </section>
   <section id="panel" hidden>
     <form id="form" class="box" style="margin-top:14px">
@@ -84,7 +85,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
       <button class="primary" id="save">حفظ المنتج</button>
       <button type="button" id="cancel" hidden>إلغاء التعديل</button>
     </form>
-    <p class="note" id="status" role="status" style="position:sticky;bottom:0;background:var(--bg)"></p>
+    <div style="position:sticky;bottom:0;background:var(--bg)"><p class="note" id="status" role="status"></p><p class="note" id="err" role="alert" style="color:#d93a3a;font-weight:700"></p></div>
     <div id="list"></div>
     <form id="rForm" class="box" style="margin-block:14px">
       <h2>استلام جهاز للصيانة</h2>
@@ -97,7 +98,6 @@ label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
     <div id="rList"></div>
     <button id="logout">تسجيل خروج</button>
   </section>
-  <p class="note" id="err" role="alert"></p>
   <p><a href="./">رجوع للموقع</a></p>
 </main>
 <script>
@@ -117,7 +117,7 @@ async function read(file="products.json"){const f=await gh(file);return f?{sha:f
 // يقرأ أحدث نسخة قبل كل تعديل حتى ما تنمسح تغييرات من جهاز تاني
 async function change(fn,msg){const f=await read(),list=fn(f.list);
   await gh("products.json",{method:"PUT",body:JSON.stringify({message:msg,sha:f.sha,content:enc(JSON.stringify(list,null,1))})});items=list;draw()}
-async function shrink(file){const im=await createImageBitmap(file),k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");
+async function shrink(file){const im=await createImageBitmap(file).catch(()=>{throw new Error("ما قدرنا نقرا الصورة. جرّب صورة JPG أو PNG، أو خود سكرين شوت إلها.")}),k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");
   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
   return c.toDataURL("image/jpeg",.82).split(",")[1]}
 async function removeImg(path){if(!path)return;try{const f=await gh(path);if(f)await gh(path,{method:"DELETE",body:JSON.stringify({message:"Delete image",sha:f.sha})})}catch(e){}}
@@ -137,9 +137,9 @@ function draw(){
 async function run(job,done){if(busy)return;busy=true;$("err").textContent="";$("status").textContent="عم نحفظ…";
   try{await job();$("status").textContent=done+" بيظهر بالموقع بعد دقيقة أو دقيقتين."}
   catch(e){$("status").textContent="";$("err").textContent=e.message}busy=false}
-async function open_(){$("err").textContent="";
+async function open_(){$("loginErr").textContent="";
   try{items=(await read()).list;repairs=(await read("repairs.json")).list;$("login").hidden=true;$("panel").hidden=false;draw();drawRepairs();try{localStorage.setItem("siriToken",token)}catch(e){}}
-  catch(e){$("err").textContent=e.message}}
+  catch(e){$("loginErr").textContent=e.message}}
 $("loginForm").onsubmit=e=>{e.preventDefault();token=$("token").value.trim();open_()};
 function drawRepairs(){
   $("rList").replaceChildren(...repairs.map(r=>{
