@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>سيري للهواتف</title>
-<meta name="claude:search" content="متجر هواتف عربي باسم سيري. فيه هواتف جديدة ومستعملة وإكسسوارات وصيانة وتبديل، مع بحث وفلترة وطلب عبر واتساب.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<title>Siri للهواتف</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 <style>
 /* واجهة محل: ترويسة، أقسام لاصقة، شبكة بطاقات، ثم صيانة وتبديل */
@@ -57,16 +55,25 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);co
 dialog::backdrop{background:#0009}
 #msg{width:100%;min-height:96px;margin-block:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
 .row{display:flex;flex-wrap:wrap;gap:8px}
+.logo{direction:ltr;display:inline-flex;flex-direction:column;align-items:center;gap:6px;font-size:44px;line-height:1.1}
+.stage img{width:100%;height:150px;object-fit:contain;border-radius:10px}
+.card .btn{text-align:center}
+.empty{grid-column:1/-1;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px 18px;text-align:center}
+.box a.ltr,footer a.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+a{color:var(--brand)}a.btn{color:var(--ink)}a.primary{color:var(--on-brand)}.hero a.btn{color:var(--ink)}.hero a.primary{color:var(--on-brand)}
+label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
 </style>
-
 </head>
 <body>
 <header class="hero"><div class="wrap">
-  <div class="logo">سيري</div>
+  <div class="logo"><span>Siri</span>
+    <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><rect x="10" y="7" width="16" height="30" rx="4"/><path d="M16 32h4M31 16q4 6 0 12M36 12q7 10 0 20"/></svg>
+  </div>
   <h1>موبايلك الجديد أو المستعمل، من مكان واحد</h1>
-  <p>هواتف مفحوصة، إكسسوارات، صيانة، وتبديل جهازك القديم.</p>
-  <button class="btn primary" data-go="used">شوف المستعمل</button>
-  <a class="btn" href="#trade">بدّل جهازك</a>
+  <p>الدوام من 12 ظهراً حتى 10 مساءً.</p>
+  <a class="btn primary" data-wa="مرحباً Siri، بدي استفسر عن موبايل.">راسلنا على واتساب</a>
+  <a class="btn" href="https://maps.app.goo.gl/xKEw3WxLQKgFbh1BA" target="_blank" rel="noopener">موقع المحل</a>
 </div></header>
 
 <nav aria-label="الأقسام"><div class="wrap tabs" id="tabs"></div></nav>
@@ -74,89 +81,73 @@ dialog::backdrop{background:#0009}
 <main class="wrap">
   <div class="filters">
     <input id="q" type="search" placeholder="ابحث عن جهاز أو إكسسوار" aria-label="بحث">
-    <select id="brand" aria-label="الماركة"><option value="">كل الماركات</option><option>آيفون</option><option>سامسونج</option><option>شاومي</option></select>
-    <select id="sort" aria-label="الترتيب"><option value="">الترتيب العادي</option><option value="up">الأرخص أولاً</option><option value="down">الأغلى أولاً</option></select>
+    <select id="brand" aria-label="الماركة"><option value="">كل الماركات</option></select>
+    <select id="sort" aria-label="الترتيب"><option value="">الأحدث أولاً</option><option value="up">الأرخص أولاً</option><option value="down">الأغلى أولاً</option></select>
   </div>
-  <p class="note">المعروضات والأسعار أمثلة للتجربة، بالدولار.</p>
   <div class="grid" id="grid"></div>
 
   <section class="services">
     <div class="box" id="fix">
       <h2>الصيانة</h2>
-      <ul><li><span>تغيير شاشة</span><span>حسب الموديل</span></li><li><span>تغيير بطارية</span><span>حسب الموديل</span></li><li><span>مدخل الشحن</span><span>بعد الفحص</span></li><li><span>سوفتوير ونقل بيانات</span><span>بعد الفحص</span></li></ul>
-      <button class="primary" id="fixBtn">احجز فحص</button>
+      <ul><li><span>تغيير شاشة</span></li><li><span>تغيير بطارية</span></li><li><span>مدخل الشحن</span></li><li><span>سوفتوير ونقل بيانات</span></li></ul>
+      <a class="btn primary" data-wa="مرحباً Siri، بدي احجز فحص صيانة.">احجز فحص</a>
     </div>
     <div class="box" id="trade">
       <h2>بدّل جهازك</h2>
-      <form id="tradeForm">
-        <input id="tModel" required placeholder="نوع جهازك وموديله" aria-label="نوع الجهاز">
+      <form id="tradeForm" onsubmit="return false">
+        <input id="tModel" placeholder="نوع جهازك وموديله" aria-label="نوع الجهاز">
         <input id="tBatt" type="number" min="1" max="100" placeholder="صحة البطارية % (إذا بتعرفها)" aria-label="صحة البطارية">
         <select id="tState" aria-label="حالة الجهاز"><option>نظيف</option><option>فيه خدوش</option><option>الشاشة مكسورة</option></select>
-        <button class="primary">جهّز طلب التقييم</button>
+        <a class="btn primary" id="tradeBtn">أرسل طلب التقييم</a>
       </form>
     </div>
   </section>
 </main>
 
-<footer><div class="wrap">سيري للهواتف. العنوان وأوقات الدوام ورقم التواصل بتنضاف هون.</div></footer>
-
-<dialog id="dlg">
-  <h3 id="dTitle"></h3>
-  <textarea id="msg" aria-label="نص الطلب"></textarea>
-  <div class="row"><a class="btn primary" id="wa" target="_blank" rel="noopener">إرسال عبر واتساب</a><button id="copy">نسخ النص</button><button id="close">إغلاق</button></div>
-  <p class="note" id="status"></p>
-</dialog>
+<footer><div class="wrap">
+  <div>الدوام: من 12 ظهراً حتى 10 مساءً</div>
+  <div>للتواصل: <a class="ltr" data-wa="مرحباً Siri">+963 955 400 924</a></div>
+  <div><a href="https://maps.app.goo.gl/xKEw3WxLQKgFbh1BA" target="_blank" rel="noopener">العنوان على خرائط Google</a></div>
+</div></footer>
 
 <script>
-// ضع رقم الواتساب هنا مع رمز البلد وبدون + أو أصفار، مثال الشكل: 9639XXXXXXXX
-const WHATSAPP = "";
-// عدّل المنتجات من هنا. cat: new / used / acc
-const ITEMS = [
- {cat:"new",brand:"آيفون",name:"iPhone 17",info:"256GB، كفالة سنة",price:950,c:["#b9c6ff","#5566c9"]},
- {cat:"new",brand:"سامسونج",name:"Galaxy S26",info:"256GB، كفالة سنة",price:820,c:["#cfd6e6","#56607a"]},
- {cat:"new",brand:"شاومي",name:"Redmi Note 15",info:"128GB، كفالة سنة",price:210,c:["#9fe3d2","#1f7f75"]},
- {cat:"used",brand:"آيفون",name:"iPhone 13",info:"128GB، نظيف جداً",batt:86,price:320,c:["#ffc9d6","#b54a6a"]},
- {cat:"used",brand:"آيفون",name:"iPhone 14 Pro",info:"256GB، خدوش خفيفة",batt:89,price:520,c:["#d9c8f5","#4d3a78"]},
- {cat:"used",brand:"سامسونج",name:"Galaxy S23",info:"256GB، مع العلبة",batt:91,price:340,c:["#cdebc4","#3f7a4a"]},
- {cat:"used",brand:"شاومي",name:"Xiaomi 13T",info:"256GB، نظيف",batt:93,price:220,c:["#bfe3ff","#2a6395"]},
- {cat:"acc",name:"شاحن سريع",info:"USB-C",price:12,label:"شاحن"},
- {cat:"acc",name:"سماعات بلوتوث",info:"مع علبة شحن",price:18,label:"سماعات"},
- {cat:"acc",name:"كفر حماية",info:"لمعظم الموديلات",price:5,label:"كفر"},
- {cat:"acc",name:"لزقة شاشة",info:"زجاج مقوّى، مع التركيب",price:4,label:"لزقة"}
-];
+const PHONE="963955400924";
 const TABS=[["","الكل"],["new","هواتف جديدة"],["used","هواتف مستعملة"],["acc","إكسسوارات"],["#fix","صيانة"],["#trade","تبديل"]];
 const $=id=>document.getElementById(id);
-let cat="";
-document.documentElement.lang="ar";document.documentElement.dir="rtl";
+let ITEMS=[],cat="",state="loading";
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function wa(a,text){a.href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(text);a.target="_blank";a.rel="noopener"}
+function orderText(i){return "طلب جديد من موقع Siri\n"+(i.cat==="acc"?"المنتج: ":"الهاتف: ")+i.name+(i.info?" ("+i.info+")":"")+(i.cat==="used"?"، مستعمل":"")+"\nالسعر: "+i.price+"$"}
 function render(){
   const q=$("q").value.trim().toLowerCase(),b=$("brand").value,s=$("sort").value;
-  const list=ITEMS.filter(i=>(!cat||i.cat===cat)&&(!b||i.brand===b)&&(i.name+" "+(i.brand||"")+" "+i.info).toLowerCase().includes(q));
+  const list=ITEMS.filter(i=>(!cat||i.cat===cat)&&(!b||i.brand===b)&&[i.name,i.brand,i.info].join(" ").toLowerCase().includes(q));
   if(s)list.sort((x,y)=>s==="up"?x.price-y.price:y.price-x.price);
   $("grid").replaceChildren(...list.map(i=>{
     const c=el("article","card"),st=el("div","stage");
-    if(i.c){const p=el("div","phone");p.style.setProperty("--a",i.c[0]);p.style.setProperty("--b",i.c[1]);st.append(p)}else st.append(el("div","acc",i.label));
-    c.append(st,el("h3","",i.name),el("div","meta",(i.cat==="used"?"مستعمل، ":"")+i.info));
+    if(i.img){const m=el("img");m.src=i.img;m.alt=i.name;m.loading="lazy";st.append(m)}
+    else if(i.cat==="acc")st.append(el("div","acc","إكسسوار"));
+    else{const p=el("div","phone");p.style.setProperty("--a","#b9c6ff");p.style.setProperty("--b","#3346a0");st.append(p)}
+    c.append(st,el("h3","",i.name),el("div","meta",[i.cat==="used"?"مستعمل":"",i.info].filter(Boolean).join("، ")));
     if(i.batt){const bar=el("div","batt"),f=el("i");f.style.width=i.batt+"%";bar.append(f);c.append(el("div","meta","البطارية "+i.batt+"%"),bar)}
-    const btn=el("button","primary","اطلب");btn.onclick=()=>order(i.name,"مرحباً سيري، بدي "+i.name+" ("+i.info+") بسعر "+i.price+"$. متوفر؟");
-    c.append(el("div","price",i.price+" $"),btn);return c}));
-  if(!list.length)$("grid").append(el("p","note","ما في نتائج. جرّب كلمة تانية أو اختر «كل الماركات»."));
+    const a=el("a","btn primary","اطلب");wa(a,orderText(i));
+    c.append(el("div","price",i.price+" $"),a);return c}));
+  if(!list.length)$("grid").append(el("p","empty",
+    state==="loading"?"عم نحمّل المنتجات…":
+    state==="error"?"ما قدرنا نحمّل المنتجات. حدّث الصفحة أو راسلنا على واتساب.":
+    ITEMS.length?"ما في نتائج. جرّب كلمة تانية.":"المنتجات رح تنضاف قريباً. راسلنا على واتساب لتعرف المتوفر."));
 }
 function setCat(k){cat=k;[...$("tabs").children].forEach(t=>t.setAttribute("aria-pressed",t.dataset.k===k));render()}
 TABS.forEach(([k,n])=>{const t=el("button","",n);t.dataset.k=k;
   t.onclick=()=>{if(k[0]==="#")$(k.slice(1)).scrollIntoView({behavior:"smooth",block:"center"});else{setCat(k);$("q").scrollIntoView({block:"center"})}};$("tabs").append(t)});
-function link(){$("wa").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent($("msg").value)}
-function order(title,text){$("dTitle").textContent=title;$("msg").value=text;$("wa").hidden=!WHATSAPP;
-  $("status").textContent=WHATSAPP?"":"رقم المحل لسا ما انضاف، فيك تنسخ النص حالياً.";link();$("dlg").showModal()}
-$("msg").oninput=link;
-$("copy").onclick=()=>{const fail=()=>{$("msg").select();$("status").textContent="حدّدنا النص، انسخه يدوياً."};
-  try{navigator.clipboard.writeText($("msg").value).then(()=>$("status").textContent="انتسخ النص",fail)}catch(e){fail()}};
-$("close").onclick=()=>$("dlg").close();
-$("fixBtn").onclick=()=>order("حجز فحص","مرحباً سيري، بدي احجز فحص صيانة. الجهاز: \nالمشكلة: ");
-$("tradeForm").onsubmit=e=>{e.preventDefault();order("طلب تقييم","مرحباً سيري، بدي بدّل جهازي.\nالجهاز: "+$("tModel").value+"\nالبطارية: "+($("tBatt").value?$("tBatt").value+"%":"ما بعرف")+"\nالحالة: "+$("tState").value)};
-document.querySelector("[data-go]").onclick=()=>{setCat("used");$("q").scrollIntoView({behavior:"smooth"})};
+document.querySelectorAll("[data-wa]").forEach(a=>wa(a,a.dataset.wa));
+function trade(){wa($("tradeBtn"),"طلب تبديل من موقع Siri\nالجهاز: "+$("tModel").value+"\nالبطارية: "+($("tBatt").value?$("tBatt").value+"%":"ما بعرف")+"\nالحالة: "+$("tState").value)}
+$("tradeForm").addEventListener("input",trade);trade();
 ["q","brand","sort"].forEach(i=>$(i).addEventListener("input",render));
 setCat("");
+fetch("products.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  ITEMS=d;state="ok";
+  new Set(d.map(i=>i.brand).filter(Boolean)).forEach(b=>$("brand").append(el("option","",b)));render()
+}).catch(()=>{state="error";render()});
 </script>
 </body>
 </html>

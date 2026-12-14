@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>إدارة Siri</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+/* واجهة محل: ترويسة، أقسام لاصقة، شبكة بطاقات، ثم صيانة وتبديل */
+:root{--bg:#f1f3f9;--card:#fff;--ink:#131a35;--muted:#59617d;--line:#dde1ee;--brand:#3346d3;--on-brand:#fff;--good:#0b7a5a;--hero:#161f4a;--on-hero:#f4f6ff;
+--display:'Alexandria',system-ui,sans-serif;--body:'IBM Plex Sans Arabic',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1122;--card:#171d36;--ink:#eef0fb;--muted:#a3abc9;--line:#2a3254;--brand:#8c9bff;--on-brand:#0d1122;--good:#4fd1a8;--hero:#1b2458;--on-hero:#f4f6ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1122;--card:#171d36;--ink:#eef0fb;--muted:#a3abc9;--line:#2a3254;--brand:#8c9bff;--on-brand:#0d1122;--good:#4fd1a8;--hero:#1b2458;--on-hero:#f4f6ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{direction:rtl;background:var(--bg);color:var(--ink);font:16px/1.7 var(--body)}
+.wrap{max-width:1040px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.4;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 16px;text-decoration:none;color:var(--ink);display:inline-block}
+.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:700}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.hero{background:var(--hero);color:var(--on-hero);padding-block:20px 36px}
+.logo{font:800 30px var(--display)}
+.hero h1{font-size:clamp(24px,6vw,42px);margin-top:28px;max-width:18ch}
+.hero p{margin:10px 0 20px;max-width:46ch;opacity:.85}
+.hero .btn{margin-inline-end:8px;margin-bottom:8px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-block:10px}
+.tabs button{white-space:nowrap}
+.tabs [aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-block:18px 6px}
+.filters input,.filters select,form input,form select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+.filters input{flex:1 1 220px}
+.note{color:var(--muted);font-size:14px;margin:4px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.stage{height:150px;display:grid;place-items:center;background:var(--bg);border-radius:10px}
+.phone{width:66px;height:128px;border-radius:14px;border:3px solid #10142a;position:relative;background:linear-gradient(160deg,var(--a),var(--b))}
+.phone::before{content:"";position:absolute;top:5px;left:50%;translate:-50%;width:22px;height:6px;border-radius:6px;background:#10142a}
+.acc{font:800 17px var(--display);color:var(--brand);text-align:center}
+.card h3{font-size:15px}
+.meta{font-size:13px;color:var(--muted)}
+.batt{height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.batt i{display:block;height:100%;background:var(--good)}
+.price{font:800 19px var(--display);margin-top:auto;font-variant-numeric:tabular-nums}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px;margin-block:36px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.box ul{list-style:none;padding:0;margin:10px 0}
+.box li{display:flex;justify-content:space-between;gap:10px;padding-block:6px;border-bottom:1px solid var(--line)}
+form{display:grid;gap:8px;margin-top:10px}
+footer{border-top:1px solid var(--line);padding-block:24px;color:var(--muted);font-size:14px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(420px,calc(100% - 32px));padding:18px}
+dialog::backdrop{background:#0009}
+#msg{width:100%;min-height:96px;margin-block:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.logo{direction:ltr;display:inline-flex;flex-direction:column;align-items:center;gap:6px;font-size:44px;line-height:1.1}
+.stage img{width:100%;height:150px;object-fit:contain;border-radius:10px}
+.card .btn{text-align:center}
+.empty{grid-column:1/-1;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px 18px;text-align:center}
+.box a.ltr,footer a.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+a{color:var(--brand)}a.btn{color:var(--ink)}a.primary{color:var(--on-brand)}.hero a.btn{color:var(--ink)}.hero a.primary{color:var(--on-brand)}
+label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<main class="wrap" style="max-width:560px;padding-block:20px">
+  <h1>إدارة منتجات Siri</h1>
+  <section class="box" id="login" style="margin-top:14px">
+    <form id="loginForm"><label>مفتاح الدخول<input id="token" type="password" required autocomplete="off"></label><button class="primary">دخول</button></form>
+  </section>
+  <section id="panel" hidden>
+    <form id="form" class="box" style="margin-top:14px">
+      <h2 id="formTitle">إضافة منتج</h2>
+      <label>القسم<select id="cat"><option value="new">هاتف جديد</option><option value="used">هاتف مستعمل</option><option value="acc">إكسسوار</option></select></label>
+      <label>الاسم<input id="name" required></label>
+      <label>الماركة<input id="brandIn"></label>
+      <label>تفاصيل (الذاكرة، الحالة، الكفالة)<input id="info"></label>
+      <label>السعر بالدولار<input id="price" type="number" min="0" step="any" required></label>
+      <label>صحة البطارية % (للمستعمل)<input id="batt" type="number" min="1" max="100"></label>
+      <label>صورة (اختياري)<input id="photo" type="file" accept="image/*"></label>
+      <button class="primary" id="save">حفظ المنتج</button>
+      <button type="button" id="cancel" hidden>إلغاء التعديل</button>
+    </form>
+    <p class="note" id="status" role="status"></p>
+    <div id="list"></div>
+    <button id="logout">تسجيل خروج</button>
+  </section>
+  <p class="note" id="err" role="alert"></p>
+  <p><a href="./">رجوع للموقع</a></p>
+</main>
+<script>
+const API="https://api.github.com/repos/anikaram61-sys/Siri-Phone/contents/";
+const $=id=>document.getElementById(id);
+let token="",items=[],editing=null,busy=false;
+try{token=localStorage.getItem("siriToken")||""}catch(e){}
+async function gh(path,opt){
+  const r=await fetch(API+path,{...opt,cache:"no-store",headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"}});
+  if(r.status===404&&!opt)return null;
+  if(!r.ok)throw new Error(r.status===401?"مفتاح الدخول غلط أو منتهي.":r.status===403||r.status===404?"المفتاح ما عنده صلاحية التعديل.":"ما زبط الحفظ (رمز "+r.status+"). جرّب مرة تانية.");
+  return r.json();
+}
+const enc=s=>{let b="";new TextEncoder().encode(s).forEach(x=>b+=String.fromCharCode(x));return btoa(b)};
+const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+async function read(){const f=await gh("products.json");return f?{sha:f.sha,list:JSON.parse(dec(f.content)||"[]")}:{list:[]}}
+// يقرأ أحدث نسخة قبل كل تعديل حتى ما تنمسح تغييرات من جهاز تاني
+async function change(fn,msg){const f=await read(),list=fn(f.list);
+  await gh("products.json",{method:"PUT",body:JSON.stringify({message:msg,sha:f.sha,content:enc(JSON.stringify(list,null,1))})});items=list;draw()}
+async function shrink(file){const im=await createImageBitmap(file),k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.82).split(",")[1]}
+async function removeImg(path){if(!path)return;try{const f=await gh(path);if(f)await gh(path,{method:"DELETE",body:JSON.stringify({message:"Delete image",sha:f.sha})})}catch(e){}}
+function reset(){editing=null;$("form").reset();$("formTitle").textContent="إضافة منتج";$("cancel").hidden=true}
+function draw(){
+  $("list").replaceChildren(...items.map(i=>{
+    const row=document.createElement("div");row.className="item";
+    const t=document.createElement("span");t.textContent=i.name+" - "+i.price+"$";
+    const btns=document.createElement("span");btns.className="row";
+    const ed=document.createElement("button");ed.textContent="تعديل";
+    ed.onclick=()=>{editing=i;$("cat").value=i.cat;$("name").value=i.name;$("brandIn").value=i.brand||"";$("info").value=i.info||"";$("price").value=i.price;$("batt").value=i.batt||"";$("photo").value="";$("formTitle").textContent="تعديل منتج";$("cancel").hidden=false;$("form").scrollIntoView()};
+    const del=document.createElement("button");del.textContent="حذف";
+    del.onclick=()=>{if(del.textContent==="حذف"){del.textContent="متأكد؟ احذف";return}
+      run(async()=>{await change(l=>l.filter(x=>x.id!==i.id),"Remove product");await removeImg(i.img);if(editing&&editing.id===i.id)reset()},"انحذف المنتج.")};
+    btns.append(ed,del);row.append(t,btns);return row}));
+}
+async function run(job,done){if(busy)return;busy=true;$("err").textContent="";$("status").textContent="عم نحفظ…";
+  try{await job();$("status").textContent=done+" بيظهر بالموقع بعد دقيقة أو دقيقتين."}
+  catch(e){$("status").textContent="";$("err").textContent=e.message}busy=false}
+async function open_(){$("err").textContent="";
+  try{items=(await read()).list;$("login").hidden=true;$("panel").hidden=false;draw();try{localStorage.setItem("siriToken",token)}catch(e){}}
+  catch(e){$("err").textContent=e.message}}
+$("loginForm").onsubmit=e=>{e.preventDefault();token=$("token").value.trim();open_()};
+$("form").onsubmit=e=>{e.preventDefault();const old=editing;run(async()=>{
+  const id=old?old.id:Date.now().toString(36),file=$("photo").files[0];
+  const p={id,cat:$("cat").value,name:$("name").value.trim(),brand:$("brandIn").value.trim(),info:$("info").value.trim(),price:Number($("price").value),img:old?old.img:""};
+  if(p.cat==="used"&&$("batt").value)p.batt=Number($("batt").value);
+  if(file){p.img="images/"+id+"-"+Date.now().toString(36)+".jpg";
+    await gh(p.img,{method:"PUT",body:JSON.stringify({message:"Add image",content:await shrink(file)})})}
+  await change(l=>old?l.map(x=>x.id===id?p:x):[p,...l],old?"Edit product":"Add product");
+  if(file&&old)await removeImg(old.img);reset()},"انحفظ المنتج.")};
+$("cancel").onclick=reset;
+$("logout").onclick=()=>{try{localStorage.removeItem("siriToken")}catch(e){}location.reload()};
+if(token)open_();
+</script>
+</body>
+</html>
