@@ -62,6 +62,8 @@ dialog::backdrop{background:#0009}
 .box a.ltr,footer a.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
 a{color:var(--brand)}a.btn{color:var(--ink)}a.primary{color:var(--on-brand)}.hero a.btn{color:var(--ink)}.hero a.primary{color:var(--on-brand)}
 label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+form label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+#bErr{color:#d93a3a;margin:0}#bErr:empty{display:none}
 .item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
 </style>
 </head>
@@ -90,6 +92,17 @@ label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
     <div class="box" id="fix">
       <h2>الصيانة</h2>
       <p class="note">تغيير شاشة وبطارية، مدخل الشحن، سوفتوير ونقل بيانات.</p>
+      <h3>احجز موعد صيانة</h3>
+      <form id="bookForm" onsubmit="return false" style="margin-bottom:18px">
+        <input id="bName" placeholder="اسمك" aria-label="اسمك">
+        <input id="bModel" placeholder="نوع الهاتف وموديله" aria-label="نوع الهاتف">
+        <input id="bProblem" placeholder="شو العطل؟" aria-label="العطل">
+        <label>اليوم<input id="bDate" type="date"></label>
+        <label>الساعة<select id="bTime"></select></label>
+        <p class="note" id="bErr" role="alert"></p>
+        <a class="btn primary" id="bookBtn">أرسل طلب الموعد</a>
+        <p class="note">الموعد بيتأكد لما يرد عليك المحل على واتساب.</p>
+      </form>
       <h3>أجهزة قيد الصيانة</h3>
       <ul id="fixing"><li>عم نحمّل…</li></ul>
       <h3>أجهزة جاهزة للاستلام</h3>
@@ -148,6 +161,14 @@ document.querySelectorAll("[data-wa]").forEach(a=>wa(a,a.dataset.wa));
 function trade(){wa($("tradeBtn"),"طلب تبديل من موقع Siri\nالجهاز: "+$("tModel").value+"\nالبطارية: "+($("tBatt").value?$("tBatt").value+"%":"ما بعرف")+"\nالحالة: "+$("tState").value)}
 $("tradeForm").addEventListener("input",trade);trade();
 $("tradeBtn").addEventListener("click",e=>{if(!$("tModel").value.trim()){e.preventDefault();$("tModel").placeholder="اكتب نوع جهازك أول";$("tModel").focus()}});
+const now=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Damascus",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{date:p.year+"-"+p.month+"-"+p.day,time:p.hour+":"+p.minute}};
+for(let m=720;m<1320;m+=30){const h=Math.floor(m/60),mm=m%60?"30":"00",o=el("option","",(h>12?h-12:h)+":"+mm+(h===12?" ظهراً":" مساءً"));o.value=h+":"+mm;$("bTime").append(o)}
+$("bDate").min=now().date;
+function book(){wa($("bookBtn"),"طلب موعد صيانة من موقع Siri\nالاسم: "+$("bName").value.trim()+"\nالهاتف: "+$("bModel").value.trim()+"\nالعطل: "+$("bProblem").value.trim()+"\nالموعد: "+$("bDate").value+" الساعة "+$("bTime").selectedOptions[0].textContent)}
+$("bookForm").addEventListener("input",()=>{$("bErr").textContent="";book()});book();
+$("bookBtn").addEventListener("click",e=>{const t=now(),d=$("bDate").value;
+  const msg=["bName","bModel","bProblem"].some(i=>!$(i).value.trim())?"عبّي اسمك ونوع الهاتف والعطل.":!d?"اختار يوم الموعد.":d<t.date||(d===t.date&&$("bTime").value<=t.time)?"هالوقت فات، اختار موعد تاني.":"";
+  $("bErr").textContent=msg;if(msg)e.preventDefault();else book()});
 ["q","brand","sort"].forEach(i=>$(i).addEventListener("input",render));
 setCat("");
 function clock(){const h=Number(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:"Asia/Damascus"}).format(new Date()));$("open").textContent=h>=12&&h<22?"مفتوح هلأ.":"مسكّر هلأ."}
