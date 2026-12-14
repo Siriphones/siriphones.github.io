@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>سيري للهواتف</title>
+<meta name="claude:search" content="متجر هواتف عربي باسم سيري. فيه هواتف جديدة ومستعملة وإكسسوارات وصيانة وتبديل، مع بحث وفلترة وطلب عبر واتساب.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+/* واجهة محل: ترويسة، أقسام لاصقة، شبكة بطاقات، ثم صيانة وتبديل */
+:root{--bg:#f1f3f9;--card:#fff;--ink:#131a35;--muted:#59617d;--line:#dde1ee;--brand:#3346d3;--on-brand:#fff;--good:#0b7a5a;--hero:#161f4a;--on-hero:#f4f6ff;
+--display:'Alexandria',system-ui,sans-serif;--body:'IBM Plex Sans Arabic',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1122;--card:#171d36;--ink:#eef0fb;--muted:#a3abc9;--line:#2a3254;--brand:#8c9bff;--on-brand:#0d1122;--good:#4fd1a8;--hero:#1b2458;--on-hero:#f4f6ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1122;--card:#171d36;--ink:#eef0fb;--muted:#a3abc9;--line:#2a3254;--brand:#8c9bff;--on-brand:#0d1122;--good:#4fd1a8;--hero:#1b2458;--on-hero:#f4f6ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{direction:rtl;background:var(--bg);color:var(--ink);font:16px/1.7 var(--body)}
+.wrap{max-width:1040px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.4;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 16px;text-decoration:none;color:var(--ink);display:inline-block}
+.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:700}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.hero{background:var(--hero);color:var(--on-hero);padding-block:20px 36px}
+.logo{font:800 30px var(--display)}
+.hero h1{font-size:clamp(24px,6vw,42px);margin-top:28px;max-width:18ch}
+.hero p{margin:10px 0 20px;max-width:46ch;opacity:.85}
+.hero .btn{margin-inline-end:8px;margin-bottom:8px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-block:10px}
+.tabs button{white-space:nowrap}
+.tabs [aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-block:18px 6px}
+.filters input,.filters select,form input,form select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+.filters input{flex:1 1 220px}
+.note{color:var(--muted);font-size:14px;margin:4px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.stage{height:150px;display:grid;place-items:center;background:var(--bg);border-radius:10px}
+.phone{width:66px;height:128px;border-radius:14px;border:3px solid #10142a;position:relative;background:linear-gradient(160deg,var(--a),var(--b))}
+.phone::before{content:"";position:absolute;top:5px;left:50%;translate:-50%;width:22px;height:6px;border-radius:6px;background:#10142a}
+.acc{font:800 17px var(--display);color:var(--brand);text-align:center}
+.card h3{font-size:15px}
+.meta{font-size:13px;color:var(--muted)}
+.batt{height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.batt i{display:block;height:100%;background:var(--good)}
+.price{font:800 19px var(--display);margin-top:auto;font-variant-numeric:tabular-nums}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px;margin-block:36px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.box ul{list-style:none;padding:0;margin:10px 0}
+.box li{display:flex;justify-content:space-between;gap:10px;padding-block:6px;border-bottom:1px solid var(--line)}
+form{display:grid;gap:8px;margin-top:10px}
+footer{border-top:1px solid var(--line);padding-block:24px;color:var(--muted);font-size:14px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(420px,calc(100% - 32px));padding:18px}
+dialog::backdrop{background:#0009}
+#msg{width:100%;min-height:96px;margin-block:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="logo">سيري</div>
+  <h1>موبايلك الجديد أو المستعمل، من مكان واحد</h1>
+  <p>هواتف مفحوصة، إكسسوارات، صيانة، وتبديل جهازك القديم.</p>
+  <button class="btn primary" data-go="used">شوف المستعمل</button>
+  <a class="btn" href="#trade">بدّل جهازك</a>
+</div></header>
+
+<nav aria-label="الأقسام"><div class="wrap tabs" id="tabs"></div></nav>
+
+<main class="wrap">
+  <div class="filters">
+    <input id="q" type="search" placeholder="ابحث عن جهاز أو إكسسوار" aria-label="بحث">
+    <select id="brand" aria-label="الماركة"><option value="">كل الماركات</option><option>آيفون</option><option>سامسونج</option><option>شاومي</option></select>
+    <select id="sort" aria-label="الترتيب"><option value="">الترتيب العادي</option><option value="up">الأرخص أولاً</option><option value="down">الأغلى أولاً</option></select>
+  </div>
+  <p class="note">المعروضات والأسعار أمثلة للتجربة، بالدولار.</p>
+  <div class="grid" id="grid"></div>
+
+  <section class="services">
+    <div class="box" id="fix">
+      <h2>الصيانة</h2>
+      <ul><li><span>تغيير شاشة</span><span>حسب الموديل</span></li><li><span>تغيير بطارية</span><span>حسب الموديل</span></li><li><span>مدخل الشحن</span><span>بعد الفحص</span></li><li><span>سوفتوير ونقل بيانات</span><span>بعد الفحص</span></li></ul>
+      <button class="primary" id="fixBtn">احجز فحص</button>
+    </div>
+    <div class="box" id="trade">
+      <h2>بدّل جهازك</h2>
+      <form id="tradeForm">
+        <input id="tModel" required placeholder="نوع جهازك وموديله" aria-label="نوع الجهاز">
+        <input id="tBatt" type="number" min="1" max="100" placeholder="صحة البطارية % (إذا بتعرفها)" aria-label="صحة البطارية">
+        <select id="tState" aria-label="حالة الجهاز"><option>نظيف</option><option>فيه خدوش</option><option>الشاشة مكسورة</option></select>
+        <button class="primary">جهّز طلب التقييم</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">سيري للهواتف. العنوان وأوقات الدوام ورقم التواصل بتنضاف هون.</div></footer>
+
+<dialog id="dlg">
+  <h3 id="dTitle"></h3>
+  <textarea id="msg" aria-label="نص الطلب"></textarea>
+  <div class="row"><a class="btn primary" id="wa" target="_blank" rel="noopener">إرسال عبر واتساب</a><button id="copy">نسخ النص</button><button id="close">إغلاق</button></div>
+  <p class="note" id="status"></p>
+</dialog>
+
+<script>
+// ضع رقم الواتساب هنا مع رمز البلد وبدون + أو أصفار، مثال الشكل: 9639XXXXXXXX
+const WHATSAPP = "";
+// عدّل المنتجات من هنا. cat: new / used / acc
+const ITEMS = [
+ {cat:"new",brand:"آيفون",name:"iPhone 17",info:"256GB، كفالة سنة",price:950,c:["#b9c6ff","#5566c9"]},
+ {cat:"new",brand:"سامسونج",name:"Galaxy S26",info:"256GB، كفالة سنة",price:820,c:["#cfd6e6","#56607a"]},
+ {cat:"new",brand:"شاومي",name:"Redmi Note 15",info:"128GB، كفالة سنة",price:210,c:["#9fe3d2","#1f7f75"]},
+ {cat:"used",brand:"آيفون",name:"iPhone 13",info:"128GB، نظيف جداً",batt:86,price:320,c:["#ffc9d6","#b54a6a"]},
+ {cat:"used",brand:"آيفون",name:"iPhone 14 Pro",info:"256GB، خدوش خفيفة",batt:89,price:520,c:["#d9c8f5","#4d3a78"]},
+ {cat:"used",brand:"سامسونج",name:"Galaxy S23",info:"256GB، مع العلبة",batt:91,price:340,c:["#cdebc4","#3f7a4a"]},
+ {cat:"used",brand:"شاومي",name:"Xiaomi 13T",info:"256GB، نظيف",batt:93,price:220,c:["#bfe3ff","#2a6395"]},
+ {cat:"acc",name:"شاحن سريع",info:"USB-C",price:12,label:"شاحن"},
+ {cat:"acc",name:"سماعات بلوتوث",info:"مع علبة شحن",price:18,label:"سماعات"},
+ {cat:"acc",name:"كفر حماية",info:"لمعظم الموديلات",price:5,label:"كفر"},
+ {cat:"acc",name:"لزقة شاشة",info:"زجاج مقوّى، مع التركيب",price:4,label:"لزقة"}
+];
+const TABS=[["","الكل"],["new","هواتف جديدة"],["used","هواتف مستعملة"],["acc","إكسسوارات"],["#fix","صيانة"],["#trade","تبديل"]];
+const $=id=>document.getElementById(id);
+let cat="";
+document.documentElement.lang="ar";document.documentElement.dir="rtl";
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function render(){
+  const q=$("q").value.trim().toLowerCase(),b=$("brand").value,s=$("sort").value;
+  const list=ITEMS.filter(i=>(!cat||i.cat===cat)&&(!b||i.brand===b)&&(i.name+" "+(i.brand||"")+" "+i.info).toLowerCase().includes(q));
+  if(s)list.sort((x,y)=>s==="up"?x.price-y.price:y.price-x.price);
+  $("grid").replaceChildren(...list.map(i=>{
+    const c=el("article","card"),st=el("div","stage");
+    if(i.c){const p=el("div","phone");p.style.setProperty("--a",i.c[0]);p.style.setProperty("--b",i.c[1]);st.append(p)}else st.append(el("div","acc",i.label));
+    c.append(st,el("h3","",i.name),el("div","meta",(i.cat==="used"?"مستعمل، ":"")+i.info));
+    if(i.batt){const bar=el("div","batt"),f=el("i");f.style.width=i.batt+"%";bar.append(f);c.append(el("div","meta","البطارية "+i.batt+"%"),bar)}
+    const btn=el("button","primary","اطلب");btn.onclick=()=>order(i.name,"مرحباً سيري، بدي "+i.name+" ("+i.info+") بسعر "+i.price+"$. متوفر؟");
+    c.append(el("div","price",i.price+" $"),btn);return c}));
+  if(!list.length)$("grid").append(el("p","note","ما في نتائج. جرّب كلمة تانية أو اختر «كل الماركات»."));
+}
+function setCat(k){cat=k;[...$("tabs").children].forEach(t=>t.setAttribute("aria-pressed",t.dataset.k===k));render()}
+TABS.forEach(([k,n])=>{const t=el("button","",n);t.dataset.k=k;
+  t.onclick=()=>{if(k[0]==="#")$(k.slice(1)).scrollIntoView({behavior:"smooth",block:"center"});else{setCat(k);$("q").scrollIntoView({block:"center"})}};$("tabs").append(t)});
+function link(){$("wa").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent($("msg").value)}
+function order(title,text){$("dTitle").textContent=title;$("msg").value=text;$("wa").hidden=!WHATSAPP;
+  $("status").textContent=WHATSAPP?"":"رقم المحل لسا ما انضاف، فيك تنسخ النص حالياً.";link();$("dlg").showModal()}
+$("msg").oninput=link;
+$("copy").onclick=()=>{const fail=()=>{$("msg").select();$("status").textContent="حدّدنا النص، انسخه يدوياً."};
+  try{navigator.clipboard.writeText($("msg").value).then(()=>$("status").textContent="انتسخ النص",fail)}catch(e){fail()}};
+$("close").onclick=()=>$("dlg").close();
+$("fixBtn").onclick=()=>order("حجز فحص","مرحباً سيري، بدي احجز فحص صيانة. الجهاز: \nالمشكلة: ");
+$("tradeForm").onsubmit=e=>{e.preventDefault();order("طلب تقييم","مرحباً سيري، بدي بدّل جهازي.\nالجهاز: "+$("tModel").value+"\nالبطارية: "+($("tBatt").value?$("tBatt").value+"%":"ما بعرف")+"\nالحالة: "+$("tState").value)};
+document.querySelector("[data-go]").onclick=()=>{setCat("used");$("q").scrollIntoView({behavior:"smooth"})};
+["q","brand","sort"].forEach(i=>$(i).addEventListener("input",render));
+setCat("");
+</script>
+</body>
+</html>
