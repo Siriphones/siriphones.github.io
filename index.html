@@ -71,7 +71,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
     <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><rect x="10" y="7" width="16" height="30" rx="4"/><path d="M16 32h4M31 16q4 6 0 12M36 12q7 10 0 20"/></svg>
   </div>
   <h1>موبايلك الجديد أو المستعمل، من مكان واحد</h1>
-  <p>الدوام من 12 ظهراً حتى 10 مساءً.</p>
+  <p>الدوام من 12 ظهراً حتى 10 مساءً. <strong id="open"></strong></p>
   <a class="btn primary" data-wa="مرحباً Siri، بدي استفسر عن موبايل.">راسلنا على واتساب</a>
   <a class="btn" href="https://maps.app.goo.gl/xKEw3WxLQKgFbh1BA" target="_blank" rel="noopener">موقع المحل</a>
 </div></header>
@@ -89,8 +89,11 @@ label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
   <section class="services">
     <div class="box" id="fix">
       <h2>الصيانة</h2>
-      <ul><li><span>تغيير شاشة</span></li><li><span>تغيير بطارية</span></li><li><span>مدخل الشحن</span></li><li><span>سوفتوير ونقل بيانات</span></li></ul>
-      <a class="btn primary" data-wa="مرحباً Siri، بدي احجز فحص صيانة.">احجز فحص</a>
+      <p class="note">تغيير شاشة وبطارية، مدخل الشحن، سوفتوير ونقل بيانات.</p>
+      <h3>أجهزة قيد الصيانة</h3>
+      <ul id="fixing"><li>عم نحمّل…</li></ul>
+      <h3>أجهزة جاهزة للاستلام</h3>
+      <ul id="ready"><li>عم نحمّل…</li></ul>
     </div>
     <div class="box" id="trade">
       <h2>بدّل جهازك</h2>
@@ -112,12 +115,13 @@ label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
 
 <script>
 const PHONE="963955400924";
-const TABS=[["","الكل"],["new","هواتف جديدة"],["used","هواتف مستعملة"],["acc","إكسسوارات"],["#fix","صيانة"],["#trade","تبديل"]];
+const TABS=[["","الكل"],["new","هواتف جديدة"],["used","هواتف مستعملة"],["acc","إكسسوارات"],["case","كفرات"],["stk","ستكرات"],["#fix","صيانة"],["#trade","تبديل"]];
 const $=id=>document.getElementById(id);
 let ITEMS=[],cat="",state="loading";
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function wa(a,text){a.href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(text);a.target="_blank";a.rel="noopener"}
-function orderText(i){return "طلب جديد من موقع Siri\n"+(i.cat==="acc"?"المنتج: ":"الهاتف: ")+i.name+(i.info?" ("+i.info+")":"")+(i.cat==="used"?"، مستعمل":"")+"\nالسعر: "+i.price+"$"}
+function orderText(i){return "طلب جديد من موقع Siri\n"+(isPhone(i)?"الهاتف: ":"المنتج: ")+i.name+(i.info?" ("+i.info+")":"")+(i.cat==="used"?"، مستعمل":"")+"\nالسعر: "+i.price+"$"}
+const isPhone=i=>i.cat==="new"||i.cat==="used";
 function render(){
   const q=$("q").value.trim().toLowerCase(),b=$("brand").value,s=$("sort").value;
   const list=ITEMS.filter(i=>(!cat||i.cat===cat)&&(!b||i.brand===b)&&[i.name,i.brand,i.info].join(" ").toLowerCase().includes(q));
@@ -125,7 +129,7 @@ function render(){
   $("grid").replaceChildren(...list.map(i=>{
     const c=el("article","card"),st=el("div","stage");
     if(i.img){const m=el("img");m.src=i.img;m.alt=i.name;m.loading="lazy";st.append(m)}
-    else if(i.cat==="acc")st.append(el("div","acc","إكسسوار"));
+    else if(!isPhone(i))st.append(el("div","acc",{acc:"إكسسوار",case:"كفر",stk:"ستكر"}[i.cat]||"منتج"));
     else{const p=el("div","phone");p.style.setProperty("--a","#b9c6ff");p.style.setProperty("--b","#3346a0");st.append(p)}
     c.append(st,el("h3","",i.name),el("div","meta",[i.cat==="used"?"مستعمل":"",i.info].filter(Boolean).join("، ")));
     if(i.batt){const bar=el("div","batt"),f=el("i");f.style.width=i.batt+"%";bar.append(f);c.append(el("div","meta","البطارية "+i.batt+"%"),bar)}
@@ -134,7 +138,7 @@ function render(){
   if(!list.length)$("grid").append(el("p","empty",
     state==="loading"?"عم نحمّل المنتجات…":
     state==="error"?"ما قدرنا نحمّل المنتجات. حدّث الصفحة أو راسلنا على واتساب.":
-    ITEMS.length?"ما في نتائج. جرّب كلمة تانية.":"المنتجات رح تنضاف قريباً. راسلنا على واتساب لتعرف المتوفر."));
+    ITEMS.length?"ما في شي بهالخانة حالياً. جرّب خانة أو كلمة تانية.":"المنتجات رح تنضاف قريباً. راسلنا على واتساب لتعرف المتوفر."));
 }
 function setCat(k){cat=k;[...$("tabs").children].forEach(t=>t.setAttribute("aria-pressed",t.dataset.k===k));render()}
 TABS.forEach(([k,n])=>{const t=el("button","",n);t.dataset.k=k;
@@ -144,6 +148,11 @@ function trade(){wa($("tradeBtn"),"طلب تبديل من موقع Siri\nالج�
 $("tradeForm").addEventListener("input",trade);trade();
 ["q","brand","sort"].forEach(i=>$(i).addEventListener("input",render));
 setCat("");
+function clock(){const h=Number(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:"Asia/Damascus"}).format(new Date()));$("open").textContent=h>=12&&h<22?"مفتوح هلأ.":"مسكّر هلأ."}
+clock();setInterval(clock,60000);
+function repairs(list,err){["fixing","ready"].forEach(s=>{const rows=list.filter(r=>r.status===s).map(r=>{const li=el("li");li.append(el("span","",[r.device,r.mark].filter(Boolean).join("، ")),el("span","meta",r.problem||""));return li});
+  $(s).replaceChildren(...(rows.length?rows:[el("li","meta",err||(s==="ready"?"ما في أجهزة جاهزة حالياً.":"ما في أجهزة قيد الصيانة حالياً."))]))})}
+fetch("repairs.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>repairs(d)).catch(()=>repairs([],"ما قدرنا نحمّل القائمة. حدّث الصفحة."));
 fetch("products.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   ITEMS=d;state="ok";
   new Set(d.map(i=>i.brand).filter(Boolean)).forEach(b=>$("brand").append(el("option","",b)));render()

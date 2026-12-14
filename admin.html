@@ -67,14 +67,14 @@ label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
 </head>
 <body>
 <main class="wrap" style="max-width:560px;padding-block:20px">
-  <h1>إدارة منتجات Siri</h1>
+  <h1>إدارة محل Siri</h1>
   <section class="box" id="login" style="margin-top:14px">
     <form id="loginForm"><label>مفتاح الدخول<input id="token" type="password" required autocomplete="off"></label><button class="primary">دخول</button></form>
   </section>
   <section id="panel" hidden>
     <form id="form" class="box" style="margin-top:14px">
       <h2 id="formTitle">إضافة منتج</h2>
-      <label>القسم<select id="cat"><option value="new">هاتف جديد</option><option value="used">هاتف مستعمل</option><option value="acc">إكسسوار</option></select></label>
+      <label>القسم<select id="cat"><option value="new">هاتف جديد</option><option value="used">هاتف مستعمل</option><option value="acc">إكسسوار</option><option value="case">كفر</option><option value="stk">ستكر</option></select></label>
       <label>الاسم<input id="name" required></label>
       <label>الماركة<input id="brandIn"></label>
       <label>تفاصيل (الذاكرة، الحالة، الكفالة)<input id="info"></label>
@@ -84,8 +84,17 @@ label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
       <button class="primary" id="save">حفظ المنتج</button>
       <button type="button" id="cancel" hidden>إلغاء التعديل</button>
     </form>
-    <p class="note" id="status" role="status"></p>
+    <p class="note" id="status" role="status" style="position:sticky;bottom:0;background:var(--bg)"></p>
     <div id="list"></div>
+    <form id="rForm" class="box" style="margin-block:14px">
+      <h2>استلام جهاز للصيانة</h2>
+      <label>نوع الجهاز<input id="rDevice" required></label>
+      <label>علامة مميزة (لون، أو الاسم الأول)<input id="rMark"></label>
+      <label>العطل<input id="rProblem"></label>
+      <p class="note">هالمعلومات بتظهر لكل زوار الموقع، فلا تكتب أرقام هواتف أو معلومات خاصة.</p>
+      <button class="primary">إضافة للصيانة</button>
+    </form>
+    <div id="rList"></div>
     <button id="logout">تسجيل خروج</button>
   </section>
   <p class="note" id="err" role="alert"></p>
@@ -94,7 +103,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
 <script>
 const API="https://api.github.com/repos/anikaram61-sys/Siri-Phone/contents/";
 const $=id=>document.getElementById(id);
-let token="",items=[],editing=null,busy=false;
+let token="",items=[],repairs=[],editing=null,busy=false;
 try{token=localStorage.getItem("siriToken")||""}catch(e){}
 async function gh(path,opt){
   const r=await fetch(API+path,{...opt,cache:"no-store",headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"}});
@@ -104,7 +113,7 @@ async function gh(path,opt){
 }
 const enc=s=>{let b="";new TextEncoder().encode(s).forEach(x=>b+=String.fromCharCode(x));return btoa(b)};
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
-async function read(){const f=await gh("products.json");return f?{sha:f.sha,list:JSON.parse(dec(f.content)||"[]")}:{list:[]}}
+async function read(file="products.json"){const f=await gh(file);return f?{sha:f.sha,list:JSON.parse(dec(f.content)||"[]")}:{list:[]}}
 // يقرأ أحدث نسخة قبل كل تعديل حتى ما تنمسح تغييرات من جهاز تاني
 async function change(fn,msg){const f=await read(),list=fn(f.list);
   await gh("products.json",{method:"PUT",body:JSON.stringify({message:msg,sha:f.sha,content:enc(JSON.stringify(list,null,1))})});items=list;draw()}
@@ -129,9 +138,25 @@ async function run(job,done){if(busy)return;busy=true;$("err").textContent="";$(
   try{await job();$("status").textContent=done+" بيظهر بالموقع بعد دقيقة أو دقيقتين."}
   catch(e){$("status").textContent="";$("err").textContent=e.message}busy=false}
 async function open_(){$("err").textContent="";
-  try{items=(await read()).list;$("login").hidden=true;$("panel").hidden=false;draw();try{localStorage.setItem("siriToken",token)}catch(e){}}
+  try{items=(await read()).list;repairs=(await read("repairs.json")).list;$("login").hidden=true;$("panel").hidden=false;draw();drawRepairs();try{localStorage.setItem("siriToken",token)}catch(e){}}
   catch(e){$("err").textContent=e.message}}
 $("loginForm").onsubmit=e=>{e.preventDefault();token=$("token").value.trim();open_()};
+function drawRepairs(){
+  $("rList").replaceChildren(...repairs.map(r=>{
+    const row=document.createElement("div");row.className="item";
+    const t=document.createElement("span");t.textContent=[r.device,r.mark,r.status==="ready"?"جاهز":"قيد الصيانة"].filter(Boolean).join("، ");
+    const btns=document.createElement("span");btns.className="row";
+    const mv=document.createElement("button");mv.textContent=r.status==="ready"?"رجّعه للصيانة":"صار جاهز";
+    mv.onclick=()=>run(()=>changeRepairs(l=>l.map(x=>x.id===r.id?{...x,status:x.status==="ready"?"fixing":"ready"}:x)),"تحدّثت حالة الجهاز.");
+    const del=document.createElement("button");del.textContent="تسلّم";
+    del.onclick=()=>{if(del.textContent==="تسلّم"){del.textContent="متأكد؟ شيله";return}run(()=>changeRepairs(l=>l.filter(x=>x.id!==r.id)),"انشال الجهاز من القائمة.")};
+    btns.append(mv,del);row.append(t,btns);return row}));
+}
+async function changeRepairs(fn){const f=await read("repairs.json"),list=fn(f.list);
+  await gh("repairs.json",{method:"PUT",body:JSON.stringify({message:"Update repairs",sha:f.sha,content:enc(JSON.stringify(list,null,1))})});repairs=list;drawRepairs()}
+$("rForm").onsubmit=e=>{e.preventDefault();run(async()=>{
+  const r={id:Date.now().toString(36),device:$("rDevice").value.trim(),mark:$("rMark").value.trim(),problem:$("rProblem").value.trim(),status:"fixing"};
+  await changeRepairs(l=>[r,...l]);$("rForm").reset()},"انضاف الجهاز.")};
 $("form").onsubmit=e=>{e.preventDefault();const old=editing;run(async()=>{
   const id=old?old.id:Date.now().toString(36),file=$("photo").files[0];
   const p={id,cat:$("cat").value,name:$("name").value.trim(),brand:$("brandIn").value.trim(),info:$("info").value.trim(),price:Number($("price").value),img:old?old.img:""};
