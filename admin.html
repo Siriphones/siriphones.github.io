@@ -3,15 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>إدارة Siri</title>
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}.brandlogo{display:block;width:min(240px,62vw);height:auto;margin-inline:auto;border-radius:12px}
+.hero{text-align:center}.hero h1,.hero p{margin-inline:auto}
+.hero .primary{background:#fff;border-color:#fff;color:#000}
+.hero .btn:not(.primary){background:transparent;color:#fff;border-color:#fff8}
+.hero a.btn{color:inherit}.hero a.primary{color:#000}
+.tabs [aria-pressed="true"]{background:#000;color:#fff}
+footer{background:#000;color:#d9d9d9;border-top:0}
+footer a{color:#fff}
+a{text-decoration:underline}a.btn{text-decoration:none}
+</style>
+<title>إدارة Siri Store</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 <style>
-/* واجهة محل: ترويسة، أقسام لاصقة، شبكة بطاقات، ثم صيانة وتبديل */
-:root{--bg:#f1f3f9;--card:#fff;--ink:#131a35;--muted:#59617d;--line:#dde1ee;--brand:#3346d3;--on-brand:#fff;--good:#0b7a5a;--hero:#161f4a;--on-hero:#f4f6ff;
+/* Siri Store: أبيض وأسود مثل الشعار، غلاف أسود بالشعار، أقسام لاصقة، بطاقات بحدود رفيعة */
+:root{--bg:#fff;--card:#fff;--ink:#0a0a0a;--muted:#595959;--line:#d6d6d6;--brand:#0a0a0a;--on-brand:#fff;--good:#0a0a0a;--hero:#000;--on-hero:#fff;color-scheme:light;
 --display:'Alexandria',system-ui,sans-serif;--body:'IBM Plex Sans Arabic',system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1122;--card:#171d36;--ink:#eef0fb;--muted:#a3abc9;--line:#2a3254;--brand:#8c9bff;--on-brand:#0d1122;--good:#4fd1a8;--hero:#1b2458;--on-hero:#f4f6ff;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0d1122;--card:#171d36;--ink:#eef0fb;--muted:#a3abc9;--line:#2a3254;--brand:#8c9bff;--on-brand:#0d1122;--good:#4fd1a8;--hero:#1b2458;--on-hero:#f4f6ff;color-scheme:dark}
 *{box-sizing:border-box}
 body{direction:rtl;background:var(--bg);color:var(--ink);font:16px/1.7 var(--body)}
 .wrap{max-width:1040px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -37,8 +44,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .stage{height:150px;display:grid;place-items:center;background:var(--bg);border-radius:10px}
-.phone{width:66px;height:128px;border-radius:14px;border:3px solid #10142a;position:relative;background:linear-gradient(160deg,var(--a),var(--b))}
-.phone::before{content:"";position:absolute;top:5px;left:50%;translate:-50%;width:22px;height:6px;border-radius:6px;background:#10142a}
+.phone{width:66px;height:128px;border-radius:14px;border:3px solid #0a0a0a;position:relative;background:linear-gradient(160deg,var(--a),var(--b))}
+.phone::before{content:"";position:absolute;top:5px;left:50%;translate:-50%;width:22px;height:6px;border-radius:6px;background:#0a0a0a}
 .acc{font:800 17px var(--display);color:var(--brand);text-align:center}
 .card h3{font-size:15px}
 .meta{font-size:13px;color:var(--muted)}
@@ -63,11 +70,20 @@ dialog::backdrop{background:#0009}
 a{color:var(--brand)}a.btn{color:var(--ink)}a.primary{color:var(--on-brand)}.hero a.btn{color:var(--ink)}.hero a.primary{color:var(--on-brand)}
 label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
 .item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.brandlogo{display:block;width:min(240px,62vw);height:auto;margin-inline:auto;border-radius:12px}
+.hero{text-align:center}.hero h1,.hero p{margin-inline:auto}
+.hero .primary{background:#fff;border-color:#fff;color:#000}
+.hero .btn:not(.primary){background:transparent;color:#fff;border-color:#fff8}
+.hero a.btn{color:inherit}.hero a.primary{color:#000}
+.tabs [aria-pressed="true"]{background:#000;color:#fff}
+footer{background:#000;color:#d9d9d9;border-top:0}
+footer a{color:#fff}
+a{text-decoration:underline}a.btn{text-decoration:none}
 </style>
 </head>
 <body>
 <main class="wrap" style="max-width:560px;padding-block:20px">
-  <h1>إدارة محل Siri</h1>
+  <h1>إدارة Siri Store</h1>
   <section class="box" id="login" style="margin-top:14px">
     <form id="loginForm"><label>مفتاح الدخول<input id="token" type="password" required autocomplete="off"></label><button class="primary">دخول</button></form>
     <p class="note" id="loginErr" role="alert"></p>

@@ -1,4 +1,4 @@
-# Siri للهواتف
+# Siri Store
 
 - الموقع: `index.html`
 - صفحة إدارة المنتجات لصاحب المحل: `admin.html`
