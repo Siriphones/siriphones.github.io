@@ -225,10 +225,6 @@ async function track(){const r=$("tRes");r.textContent="";
 $("tBtn").onclick=track;$("tBtn").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();track()}};
 (async()=>{let manual=0,auto=0;
   try{const s=await fetch("settings.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{});manual=Number(s.rate)||0}catch(e){}
-  if(!manual){try{const c=JSON.parse(localStorage.getItem("siriRate")||"{}");if(c.r&&Date.now()-c.t<12*36e5)auto=c.r}catch(e){}
-    if(!auto){try{const j=await fetch("https://api.frankfurter.dev/v2/rates?base=USD&quotes=SYP").then(r=>r.json());
-      const r=Array.isArray(j)?(j.find(x=>x.quote==="SYP")||{}).rate:(j.rates&&j.rates.SYP)||j.rate;
-      if(r>1&&r<1e6){auto=Number(r);try{localStorage.setItem("siriRate",JSON.stringify({r:auto,t:Date.now()}))}catch(e){}}}catch(e){}}}
   RATE=manual||auto;if(RATE>5000)RATE/=100; // الليرة القديمة بتتحول للجديدة (حذف صفرين)
   if(ITEMS.length)render()})();
 fetch("products.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
