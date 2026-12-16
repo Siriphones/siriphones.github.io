@@ -130,9 +130,12 @@ a{text-decoration:underline}a.btn{text-decoration:none}
       <form id="tradeForm" onsubmit="return false">
         <input id="tModel" placeholder="نوع جهازك وموديله" aria-label="نوع الجهاز">
         <input id="tBatt" type="number" min="1" max="100" placeholder="صحة البطارية % (إذا بتعرفها)" aria-label="صحة البطارية">
+        <input id="tContact" type="tel" inputmode="tel" placeholder="رقم هاتفك للتواصل" aria-label="رقم هاتفك" hidden>
         <select id="tState" aria-label="حالة الجهاز"><option>نظيف</option><option>فيه خدوش</option><option>الشاشة مكسورة</option></select>
+        <label id="tPicsL" hidden>صور الجهاز (أمامية وخلفية)<input id="tPics" type="file" accept="image/*" multiple></label>
         <a class="btn primary" id="tradeBtn">أرسل طلب التقييم</a>
-        <p class="note"><b>أرسل صورة للجهاز:</b> بعد ما يفتح واتساب، أرفق صور الجهاز (من الأمام والخلف) بنفس المحادثة قبل الإرسال.</p>
+        <p class="note" id="tTgSt" role="status"></p>
+        <p class="note" id="tWaNote"><b>أرسل صورة للجهاز:</b> بعد ما يفتح واتساب، أرفق صور الجهاز (من الأمام والخلف) بنفس المحادثة قبل الإرسال.</p>
         <p class="note">التقييم النهائي وجهاً لوجه بالمحل. السعر ممكن يتغير حسب نظافة الجهاز وحالته.</p>
       </form>
     </div>
@@ -148,6 +151,7 @@ a{text-decoration:underline}a.btn{text-decoration:none}
 
 <script>
 const PHONE="963955400924";
+const TG_TOKEN="",TG_CHAT=""; // إشعارات تيليغرام لطلبات التبديل مع الصور
 const TABS=[["","الكل"],["new","هواتف جديدة"],["used","هواتف مستعملة"],["acc","إكسسوارات وكفرات"],["elec","إلكترونيات"],["digi","منتجات رقمية"],["#fix","صيانة"],["#trade","تبديل"]];
 const $=id=>document.getElementById(id);
 let ITEMS=[],cat="",state="loading";
@@ -180,6 +184,20 @@ document.querySelectorAll("[data-wa]").forEach(a=>wa(a,a.dataset.wa));
 function trade(){wa($("tradeBtn"),"طلب تبديل من موقع Siri Store\nالجهاز: "+$("tModel").value+"\nالبطارية: "+($("tBatt").value?$("tBatt").value+"%":"ما بعرف")+"\nالحالة: "+$("tState").value+"\nرح أرسل صور الجهاز بالمحادثة.")}
 $("tradeForm").addEventListener("input",trade);trade();
 $("tradeBtn").addEventListener("click",e=>{if(!$("tModel").value.trim()){e.preventDefault();$("tModel").placeholder="اكتب نوع جهازك أول";$("tModel").focus()}});
+
+if(TG_TOKEN&&TG_CHAT){["tContact","tPicsL"].forEach(i=>$(i).hidden=false);$("tWaNote").hidden=true;$("tradeBtn").textContent="أرسل الطلب مع الصور";
+  $("tradeForm").removeEventListener("input",trade);$("tradeBtn").removeAttribute("href");$("tradeBtn").removeAttribute("target");
+  const shrink=f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(),"image/jpeg",.82)};im.onerror=no;im.src=URL.createObjectURL(f)});
+  const tg=(m,fd)=>fetch("https://api.telegram.org/bot"+TG_TOKEN+"/"+m,{method:"POST",body:fd}).then(r=>r.json()).then(j=>{if(!j.ok)throw 0});
+  let sending=false;
+  $("tradeBtn").onclick=async e=>{e.preventDefault();if(sending)return;const st=$("tTgSt"),mo=$("tModel").value.trim(),ph=$("tContact").value.trim();
+    if(!mo||ph.replace(/\D/g,"").length<9){st.textContent="اكتب نوع الجهاز ورقم هاتفك.";return}
+    const files=[...$("tPics").files].slice(0,4);sending=true;st.textContent="عم نرسل…";
+    try{const cap="طلب تبديل من موقع Siri Store\nالجهاز: "+mo+"\nالبطارية: "+($("tBatt").value?$("tBatt").value+"%":"ما بعرف")+"\nالحالة: "+$("tState").value+"\nهاتف الزبون: "+ph;
+      if(!files.length){const fd=new FormData();fd.append("chat_id",TG_CHAT);fd.append("text",cap);await tg("sendMessage",fd)}
+      for(let i=0;i<files.length;i++){const fd=new FormData();fd.append("chat_id",TG_CHAT);if(i===0)fd.append("caption",cap);fd.append("photo",await shrink(files[i]),"p"+i+".jpg");await tg("sendPhoto",fd)}
+      st.textContent="وصل طلبك. رح نتواصل معك على رقمك.";$("tradeForm").reset()}
+    catch(x){st.textContent="ما انرسل الطلب. جرّب مرة ثانية."}sending=false}}
 const now=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Damascus",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{date:p.year+"-"+p.month+"-"+p.day,time:p.hour+":"+p.minute}};
 for(let m=720;m<1320;m+=30){const h=Math.floor(m/60),mm=m%60?"30":"00",o=el("option","",(h>12?h-12:h)+":"+mm+(h===12?" ظهراً":" مساءً"));o.value=h+":"+mm;$("bTime").append(o)}
 $("bDate").min=now().date;
