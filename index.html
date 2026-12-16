@@ -180,7 +180,7 @@ function render(){
     if(i.batt){const bar=el("div","batt"),f=el("i");f.style.width=i.batt+"%";bar.append(f);c.append(el("div","meta","البطارية "+i.batt+"%"),bar)}
     const a=el("a","btn primary","اطلب");wa(a,orderText(i));
     if(i.sold){c.classList.add("sold");st.append(el("span","soldtag","مباع"));a.removeAttribute("href");a.removeAttribute("target");a.textContent="انباع";a.setAttribute("aria-disabled","true")}
-    const pr=el("div","price",i.price+" $");if(RATE>0){const v=i.price*RATE,st=v>=1e5?1000:v>=1e4?500:v>=1e3?50:5,s=el("small","syp","≈ "+new Intl.NumberFormat("en-US").format(Math.round(v/st)*st)+" ل.س");pr.append(s)}
+    const pr=el("div","price",i.price+" $");if(RATE>0){const v=i.price*RATE,st=v>=1e5?1000:v>=1e4?500:v>=1e3?50:5,s=el("small","syp","≈ "+new Intl.NumberFormat("en-US").format(Math.round(v/st)*st)+" ل.س جديدة");pr.append(s)}
     if(i.was>i.price){const o=el("s","was",i.was+" $");pr.prepend(o);st.append(el("span","offertag","-"+Math.round((1-i.price/i.was)*100)+"%"))}
     const sh=el("button","sharebtn","شارك المنتج");sh.type="button";sh.onclick=()=>share(i,sh);
     c.append(pr,a,sh);return c}));
@@ -229,7 +229,8 @@ $("tBtn").onclick=track;$("tBtn").onkeydown=e=>{if(e.key==="Enter"||e.key===" ")
     if(!auto){try{const j=await fetch("https://api.frankfurter.dev/v2/rates?base=USD&quotes=SYP").then(r=>r.json());
       const r=Array.isArray(j)?(j.find(x=>x.quote==="SYP")||{}).rate:(j.rates&&j.rates.SYP)||j.rate;
       if(r>1&&r<1e6){auto=Number(r);try{localStorage.setItem("siriRate",JSON.stringify({r:auto,t:Date.now()}))}catch(e){}}}catch(e){}}}
-  RATE=manual||auto;if(ITEMS.length)render()})();
+  RATE=manual||auto;if(RATE>5000)RATE/=100; // الليرة القديمة بتتحول للجديدة (حذف صفرين)
+  if(ITEMS.length)render()})();
 fetch("products.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   ITEMS=d.map(i=>i.cat==="case"?{...i,cat:"acc"}:i);state="ok";
   new Set(d.map(i=>i.brand).filter(Boolean)).forEach(b=>$("brand").append(el("option","",b)));render()
