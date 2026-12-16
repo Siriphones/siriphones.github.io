@@ -114,6 +114,11 @@ a{text-decoration:underline}a.btn{text-decoration:none}
       <button class="primary">حفظ</button>
     </form>
     <div id="rList"></div>
+    <form id="rateForm" class="box" style="margin-block:14px">
+      <h2>سعر الصرف</h2>
+      <label>كم ليرة سورية بالدولار؟ (بيظهر السعر بالليرة تحت سعر الدولار، اتركه فاضي أو 0 لإخفائه)<input id="rate" type="number" min="0" step="any"></label>
+      <button class="primary">حفظ السعر</button>
+    </form>
     <button id="logout">تسجيل خروج</button>
   </section>
   <p><a href="./">رجوع للموقع</a></p>
@@ -158,7 +163,7 @@ async function run(job,done){if(busy)return;busy=true;$("err").textContent="";$(
   try{await job();$("status").textContent=done+" بيظهر بالموقع بعد دقيقة أو دقيقتين."}
   catch(e){$("status").textContent="";$("err").textContent=e.message}busy=false}
 async function open_(){$("loginErr").textContent="";
-  try{items=(await read()).list.map(i=>i.cat==="case"?{...i,cat:"acc"}:i);repairs=(await read("repairs.json")).list;$("login").hidden=true;$("panel").hidden=false;draw();drawRepairs();try{localStorage.setItem("siriToken",token)}catch(e){}}
+  try{items=(await read()).list.map(i=>i.cat==="case"?{...i,cat:"acc"}:i);repairs=(await read("repairs.json")).list;$("login").hidden=true;$("panel").hidden=false;draw();drawRepairs();loadRate();try{localStorage.setItem("siriToken",token)}catch(e){}}
   catch(e){$("loginErr").textContent=e.message}}
 $("loginForm").onsubmit=e=>{e.preventDefault();token=$("token").value.trim();open_()};
 const ND=s=>String(s).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
@@ -186,6 +191,9 @@ $("rForm").onsubmit=e=>{e.preventDefault();run(async()=>{
   if(ND($("rPhone").value).replace(/\D/g,"").length<9)throw new Error("رقم الهاتف ناقص.");
   const k=await trackKey(inv,$("rPhone").value),r={id:Date.now().toString(36),inv,k,device:$("rDevice").value.trim(),status:$("rStatus").value,updated:today()};
   await changeRepairs(l=>[r,...l.filter(x=>x.k!==k)]);$("rForm").reset()},"انحفظ الجهاز.")};
+async function loadRate(){try{const f=await gh("settings.json");if(f)$("rate").value=JSON.parse(dec(f.content)).rate||""}catch(e){}}
+$("rateForm").onsubmit=e=>{e.preventDefault();run(async()=>{const f=await gh("settings.json");
+  await gh("settings.json",{method:"PUT",body:JSON.stringify({message:"Update rate",sha:f?f.sha:undefined,content:enc(JSON.stringify({rate:Number($("rate").value)||0}))})})},"انحفظ سعر الصرف.")};
 $("form").onsubmit=e=>{e.preventDefault();const old=editing;run(async()=>{
   const id=old?old.id:Date.now().toString(36),file=$("photo").files[0];
   const p={id,cat:$("cat").value,name:$("name").value.trim(),brand:$("brandIn").value.trim(),info:$("info").value.trim(),price:Number($("price").value),img:old?old.img:""};if(old&&old.sold)p.sold=true;if(Number($("was").value)>p.price)p.was=Number($("was").value);
