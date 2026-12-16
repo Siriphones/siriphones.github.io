@@ -104,12 +104,13 @@ a{text-decoration:underline}a.btn{text-decoration:none}
     <div style="position:sticky;bottom:0;background:var(--bg)"><p class="note" id="status" role="status"></p><p class="note" id="err" role="alert" style="color:#d93a3a;font-weight:700"></p></div>
     <div id="list"></div>
     <form id="rForm" class="box" style="margin-block:14px">
-      <h2>استلام جهاز للصيانة</h2>
-      <label>نوع الجهاز<input id="rDevice" required></label>
-      <label>علامة مميزة (لون، أو الاسم الأول)<input id="rMark"></label>
-      <label>العطل<input id="rProblem"></label>
-      <p class="note">هالمعلومات بتظهر لكل زوار الموقع، فلا تكتب أرقام هواتف أو معلومات خاصة.</p>
-      <button class="primary">إضافة للصيانة</button>
+      <h2>جهاز بالصيانة</h2>
+      <label>رقم الفاتورة<input id="rInv" required autocomplete="off"></label>
+      <label>رقم هاتف الزبون<input id="rPhone" required inputmode="tel" autocomplete="off"></label>
+      <label>نوع الجهاز (اختياري)<input id="rDevice"></label>
+      <label>الحالة<select id="rStatus"><option value="received">تم الاستلام</option><option value="fixing" selected>قيد الصيانة</option><option value="ready">جاهز للاستلام</option><option value="done">تم التسليم</option></select></label>
+      <p class="note">رقم الهاتف ما بينحفظ بالموقع، بينحفظ بس بصمة مشفّرة منه. رقم الفاتورة بيظهر بالمستودع العام. إذا كتبت نفس الفاتورة والرقم مرة ثانية بتتحدّث الحالة.</p>
+      <button class="primary">حفظ</button>
     </form>
     <div id="rList"></div>
     <button id="logout">تسجيل خروج</button>
@@ -157,22 +158,31 @@ async function open_(){$("loginErr").textContent="";
   try{items=(await read()).list;repairs=(await read("repairs.json")).list;$("login").hidden=true;$("panel").hidden=false;draw();drawRepairs();try{localStorage.setItem("siriToken",token)}catch(e){}}
   catch(e){$("loginErr").textContent=e.message}}
 $("loginForm").onsubmit=e=>{e.preventDefault();token=$("token").value.trim();open_()};
+const ND=s=>String(s).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
+async function trackKey(inv,ph){const i=ND(inv).replace(/\s+/g,"").toUpperCase(),p=ND(ph).replace(/\D/g,"").slice(-9);
+  const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(i+"|"+p),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",iterations:100000,salt:new TextEncoder().encode("siri-store-track-v1")},k,128);
+  return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const SL={received:"تم الاستلام",fixing:"قيد الصيانة",ready:"جاهز للاستلام",done:"تم التسليم"};
 function drawRepairs(){
-  $("rList").replaceChildren(...repairs.map(r=>{
+  $("rList").replaceChildren(...repairs.filter(r=>r.k).map(r=>{
     const row=document.createElement("div");row.className="item";
-    const t=document.createElement("span");t.textContent=[r.device,r.mark,r.status==="ready"?"جاهز":"قيد الصيانة"].filter(Boolean).join("، ");
+    const t=document.createElement("span");t.textContent="فاتورة "+r.inv+(r.device?"، "+r.device:"");
     const btns=document.createElement("span");btns.className="row";
-    const mv=document.createElement("button");mv.textContent=r.status==="ready"?"رجّعه للصيانة":"صار جاهز";
-    mv.onclick=()=>run(()=>changeRepairs(l=>l.map(x=>x.id===r.id?{...x,status:x.status==="ready"?"fixing":"ready"}:x)),"تحدّثت حالة الجهاز.");
-    const del=document.createElement("button");del.textContent="تسلّم";
-    del.onclick=()=>{if(del.textContent==="تسلّم"){del.textContent="متأكد؟ شيله";return}run(()=>changeRepairs(l=>l.filter(x=>x.id!==r.id)),"انشال الجهاز من القائمة.")};
-    btns.append(mv,del);row.append(t,btns);return row}));
+    const sel=document.createElement("select");for(const k in SL){const o=document.createElement("option");o.value=k;o.textContent=SL[k];sel.append(o)}sel.value=r.status;
+    sel.onchange=()=>run(()=>changeRepairs(l=>l.map(x=>x.id===r.id?{...x,status:sel.value,updated:today()}:x)),"تحدّثت حالة الجهاز.");
+    const del=document.createElement("button");del.textContent="شيل";
+    del.onclick=()=>{if(del.textContent==="شيل"){del.textContent="متأكد؟ شيله";return}run(()=>changeRepairs(l=>l.filter(x=>x.id!==r.id)),"انشال الجهاز من القائمة.")};
+    btns.append(sel,del);row.append(t,btns);return row}));
 }
+const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Damascus"}).format(new Date());
 async function changeRepairs(fn){const f=await read("repairs.json"),list=fn(f.list);
   await gh("repairs.json",{method:"PUT",body:JSON.stringify({message:"Update repairs",sha:f.sha,content:enc(JSON.stringify(list,null,1))})});repairs=list;drawRepairs()}
 $("rForm").onsubmit=e=>{e.preventDefault();run(async()=>{
-  const r={id:Date.now().toString(36),device:$("rDevice").value.trim(),mark:$("rMark").value.trim(),problem:$("rProblem").value.trim(),status:"fixing"};
-  await changeRepairs(l=>[r,...l]);$("rForm").reset()},"انضاف الجهاز.")};
+  const inv=ND($("rInv").value).replace(/\s+/g,"").toUpperCase();
+  if(ND($("rPhone").value).replace(/\D/g,"").length<9)throw new Error("رقم الهاتف ناقص.");
+  const k=await trackKey(inv,$("rPhone").value),r={id:Date.now().toString(36),inv,k,device:$("rDevice").value.trim(),status:$("rStatus").value,updated:today()};
+  await changeRepairs(l=>[r,...l.filter(x=>x.k!==k)]);$("rForm").reset()},"انحفظ الجهاز.")};
 $("form").onsubmit=e=>{e.preventDefault();const old=editing;run(async()=>{
   const id=old?old.id:Date.now().toString(36),file=$("photo").files[0];
   const p={id,cat:$("cat").value,name:$("name").value.trim(),brand:$("brandIn").value.trim(),info:$("info").value.trim(),price:Number($("price").value),img:old?old.img:""};
