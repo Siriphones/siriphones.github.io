@@ -48,6 +48,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .phone::before{content:"";position:absolute;top:5px;left:50%;translate:-50%;width:22px;height:6px;border-radius:6px;background:#0a0a0a}
 .acc{font:800 17px var(--display);color:var(--brand);text-align:center}
 .card h3{font-size:15px}
+.was{font-size:14px;font-weight:400;color:#777;margin-inline-end:8px}
+.offertag{position:absolute;top:10px;inset-inline-end:10px;background:#d93a3a;color:#fff;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700}
+.sharebtn{background:none;border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.card.flash{outline:3px solid #0a0a0a}
 .card{position:relative}.card.sold img,.card.sold .phone,.card.sold .acc{opacity:.4}.card.sold .btn{background:#ddd;color:#666;pointer-events:none}
 .soldtag{position:absolute;top:10px;inset-inline-start:10px;background:#0a0a0a;color:#fff;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700}
 .wafab{position:fixed;inset-block-end:max(16px,env(safe-area-inset-bottom,0px));inset-inline-end:16px;z-index:20;background:#25d366;color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;box-shadow:0 4px 14px #0004;text-decoration:none}
@@ -151,19 +155,23 @@ a{text-decoration:underline}a.btn{text-decoration:none}
 
 <script>
 const PHONE="963955400924";
-const TABS=[["","الكل"],["new","هواتف جديدة"],["used","هواتف مستعملة"],["acc","إكسسوارات وكفرات"],["elec","إلكترونيات"],["digi","منتجات رقمية"],["#fix","صيانة"],["#trade","تبديل"]];
+const TABS=[["","الكل"],["offer","عروض"],["new","هواتف جديدة"],["used","هواتف مستعملة"],["acc","إكسسوارات وكفرات"],["elec","إلكترونيات"],["digi","منتجات رقمية"],["#fix","صيانة"],["#trade","تبديل"]];
 const $=id=>document.getElementById(id);
 let ITEMS=[],cat="",state="loading";
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function wa(a,text){a.href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(text);a.target="_blank";a.rel="noopener"}
 function orderText(i){return "طلب جديد من موقع Siri Store\n"+(isPhone(i)?"الهاتف: ":"المنتج: ")+i.name+(i.info?" ("+i.info+")":"")+(i.cat==="used"?"، مستعمل":"")+"\nالسعر: "+i.price+"$"}
 const isPhone=i=>i.cat==="new"||i.cat==="used";
+async function share(i,btn){const url=location.origin+location.pathname+"#p-"+i.id,text=i.name+" - "+i.price+"$ من Siri Store";
+  try{if(navigator.share){await navigator.share({title:i.name,text,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text+"\n"+url);btn.textContent="اننسخ الرابط ✓"}catch(e){prompt("انسخ الرابط",url)}
+  setTimeout(()=>btn.textContent="شارك المنتج",2000)}
 function render(){
   const q=$("q").value.trim().toLowerCase(),b=$("brand").value,s=$("sort").value;
-  const list=ITEMS.filter(i=>(!cat||i.cat===cat)&&(!b||i.brand===b)&&[i.name,i.brand,i.info].join(" ").toLowerCase().includes(q));
+  const list=ITEMS.filter(i=>(!cat||(cat==="offer"?i.was>i.price:i.cat===cat))&&(!b||i.brand===b)&&[i.name,i.brand,i.info].join(" ").toLowerCase().includes(q));
   if(s)list.sort((x,y)=>s==="up"?x.price-y.price:y.price-x.price);
   $("grid").replaceChildren(...list.map(i=>{
-    const c=el("article","card"),st=el("div","stage");
+    const c=el("article","card"),st=el("div","stage");c.id="p-"+i.id;
     if(i.img){const m=el("img");m.src=i.img;m.alt=i.name;m.loading="lazy";st.append(m)}
     else if(!isPhone(i))st.append(el("div","acc",{acc:"إكسسوار",elec:"إلكترونيات",digi:"منتج رقمي"}[i.cat]||"منتج"));
     else{const p=el("div","phone");p.style.setProperty("--a","#e6e6e6");p.style.setProperty("--b","#7a7a7a");st.append(p)}
@@ -171,7 +179,10 @@ function render(){
     if(i.batt){const bar=el("div","batt"),f=el("i");f.style.width=i.batt+"%";bar.append(f);c.append(el("div","meta","البطارية "+i.batt+"%"),bar)}
     const a=el("a","btn primary","اطلب");wa(a,orderText(i));
     if(i.sold){c.classList.add("sold");st.append(el("span","soldtag","مباع"));a.removeAttribute("href");a.removeAttribute("target");a.textContent="انباع";a.setAttribute("aria-disabled","true")}
-    c.append(el("div","price",i.price+" $"),a);return c}));
+    const pr=el("div","price",i.price+" $");
+    if(i.was>i.price){const o=el("s","was",i.was+" $");pr.prepend(o);st.append(el("span","offertag","-"+Math.round((1-i.price/i.was)*100)+"%"))}
+    const sh=el("button","sharebtn","شارك المنتج");sh.type="button";sh.onclick=()=>share(i,sh);
+    c.append(pr,a,sh);return c}));
   if(!list.length)$("grid").append(el("p","empty",
     state==="loading"?"عم نحمّل المنتجات…":
     state==="error"?"ما قدرنا نحمّل المنتجات. حدّث الصفحة أو راسلنا على واتساب.":
@@ -214,6 +225,7 @@ $("tBtn").onclick=track;$("tBtn").onkeydown=e=>{if(e.key==="Enter"||e.key===" ")
 fetch("products.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   ITEMS=d.map(i=>i.cat==="case"?{...i,cat:"acc"}:i);state="ok";
   new Set(d.map(i=>i.brand).filter(Boolean)).forEach(b=>$("brand").append(el("option","",b)));render()
+  if(location.hash.startsWith("#p-")){const c=document.getElementById(location.hash.slice(1));if(c){c.scrollIntoView({block:"center"});c.classList.add("flash")}}
 }).catch(()=>{state="error";render()});
 </script>
 </body>
