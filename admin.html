@@ -91,7 +91,7 @@ a{text-decoration:underline}a.btn{text-decoration:none}
   <section id="panel" hidden>
     <form id="form" class="box" style="margin-top:14px">
       <h2 id="formTitle">إضافة منتج</h2>
-      <label>القسم<select id="cat"><option value="new">هاتف جديد</option><option value="used">هاتف مستعمل</option><option value="acc">إكسسوار</option><option value="case">كفر</option><option value="digi">منتج رقمي</option></select></label>
+      <label>القسم<select id="cat"><option value="new">هاتف جديد</option><option value="used">هاتف مستعمل</option><option value="acc">إكسسوار أو كفر</option><option value="digi">منتج رقمي</option></select></label>
       <label>الاسم<input id="name" required></label>
       <label>الماركة<input id="brandIn"></label>
       <label>تفاصيل (الذاكرة، الحالة، الكفالة)<input id="info"></label>
@@ -155,7 +155,7 @@ async function run(job,done){if(busy)return;busy=true;$("err").textContent="";$(
   try{await job();$("status").textContent=done+" بيظهر بالموقع بعد دقيقة أو دقيقتين."}
   catch(e){$("status").textContent="";$("err").textContent=e.message}busy=false}
 async function open_(){$("loginErr").textContent="";
-  try{items=(await read()).list;repairs=(await read("repairs.json")).list;$("login").hidden=true;$("panel").hidden=false;draw();drawRepairs();try{localStorage.setItem("siriToken",token)}catch(e){}}
+  try{items=(await read()).list.map(i=>i.cat==="case"?{...i,cat:"acc"}:i);repairs=(await read("repairs.json")).list;$("login").hidden=true;$("panel").hidden=false;draw();drawRepairs();try{localStorage.setItem("siriToken",token)}catch(e){}}
   catch(e){$("loginErr").textContent=e.message}}
 $("loginForm").onsubmit=e=>{e.preventDefault();token=$("token").value.trim();open_()};
 const ND=s=>String(s).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
