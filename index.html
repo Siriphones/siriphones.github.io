@@ -48,6 +48,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .phone::before{content:"";position:absolute;top:5px;left:50%;translate:-50%;width:22px;height:6px;border-radius:6px;background:#0a0a0a}
 .acc{font:800 17px var(--display);color:var(--brand);text-align:center}
 .card h3{font-size:15px}
+.card{position:relative}.card.sold img,.card.sold .phone,.card.sold .acc{opacity:.4}.card.sold .btn{background:#ddd;color:#666;pointer-events:none}
+.soldtag{position:absolute;top:10px;inset-inline-start:10px;background:#0a0a0a;color:#fff;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700}
+.wafab{position:fixed;inset-block-end:max(16px,env(safe-area-inset-bottom,0px));inset-inline-end:16px;z-index:20;background:#25d366;color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;box-shadow:0 4px 14px #0004;text-decoration:none}
 .meta{font-size:13px;color:var(--muted)}
 .batt{height:6px;background:var(--line);border-radius:6px;overflow:hidden}
 .batt i{display:block;height:100%;background:var(--good)}
@@ -138,6 +141,7 @@ a{text-decoration:underline}a.btn{text-decoration:none}
   </section>
 </main>
 
+<a class="wafab" data-wa="مرحبا، بدي أستفسر عن شي من موقع Siri Store">واتساب</a>
 <footer><div class="wrap">
   <div>الدوام: من 12 ظهراً حتى 10 مساءً</div>
   <div>للتواصل: <a class="ltr" data-wa="مرحباً Siri Store">+963 955 400 924</a></div>
@@ -166,6 +170,7 @@ function render(){
     c.append(st,el("h3","",i.name),el("div","meta",[i.cat==="used"?"مستعمل":"",i.info].filter(Boolean).join("، ")));
     if(i.batt){const bar=el("div","batt"),f=el("i");f.style.width=i.batt+"%";bar.append(f);c.append(el("div","meta","البطارية "+i.batt+"%"),bar)}
     const a=el("a","btn primary","اطلب");wa(a,orderText(i));
+    if(i.sold){c.classList.add("sold");st.append(el("span","soldtag","مباع"));a.removeAttribute("href");a.removeAttribute("target");a.textContent="انباع";a.setAttribute("aria-disabled","true")}
     c.append(el("div","price",i.price+" $"),a);return c}));
   if(!list.length)$("grid").append(el("p","empty",
     state==="loading"?"عم نحمّل المنتجات…":

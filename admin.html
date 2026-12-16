@@ -142,14 +142,16 @@ function reset(){editing=null;$("form").reset();$("formTitle").textContent="إض
 function draw(){
   $("list").replaceChildren(...items.map(i=>{
     const row=document.createElement("div");row.className="item";
-    const t=document.createElement("span");t.textContent=i.name+" - "+i.price+"$";
+    const t=document.createElement("span");t.textContent=i.name+" - "+i.price+"$"+(i.sold?" (مباع)":"");
     const btns=document.createElement("span");btns.className="row";
     const ed=document.createElement("button");ed.textContent="تعديل";
     ed.onclick=()=>{editing=i;$("cat").value=i.cat;$("name").value=i.name;$("brandIn").value=i.brand||"";$("info").value=i.info||"";$("price").value=i.price;$("batt").value=i.batt||"";$("photo").value="";$("formTitle").textContent="تعديل منتج";$("cancel").hidden=false;$("form").scrollIntoView()};
     const del=document.createElement("button");del.textContent="حذف";
     del.onclick=()=>{if(del.textContent==="حذف"){del.textContent="متأكد؟ احذف";return}
       run(async()=>{await change(l=>l.filter(x=>x.id!==i.id),"Remove product");await removeImg(i.img);if(editing&&editing.id===i.id)reset()},"انحذف المنتج.")};
-    btns.append(ed,del);row.append(t,btns);return row}));
+    const sd=document.createElement("button");sd.textContent=i.sold?"رجّعه متوفر":"صار مباع";
+    sd.onclick=()=>run(()=>change(l=>l.map(x=>{if(x.id!==i.id)return x;const y={...x};if(y.sold)delete y.sold;else y.sold=true;return y}),"Toggle sold"),"تحدّثت حالة المنتج.");
+    btns.append(ed,sd,del);row.append(t,btns);return row}));
 }
 async function run(job,done){if(busy)return;busy=true;$("err").textContent="";$("status").textContent="عم نحفظ…";
   try{await job();$("status").textContent=done+" بيظهر بالموقع بعد دقيقة أو دقيقتين."}
@@ -185,7 +187,7 @@ $("rForm").onsubmit=e=>{e.preventDefault();run(async()=>{
   await changeRepairs(l=>[r,...l.filter(x=>x.k!==k)]);$("rForm").reset()},"انحفظ الجهاز.")};
 $("form").onsubmit=e=>{e.preventDefault();const old=editing;run(async()=>{
   const id=old?old.id:Date.now().toString(36),file=$("photo").files[0];
-  const p={id,cat:$("cat").value,name:$("name").value.trim(),brand:$("brandIn").value.trim(),info:$("info").value.trim(),price:Number($("price").value),img:old?old.img:""};
+  const p={id,cat:$("cat").value,name:$("name").value.trim(),brand:$("brandIn").value.trim(),info:$("info").value.trim(),price:Number($("price").value),img:old?old.img:""};if(old&&old.sold)p.sold=true;
   if(p.cat==="used"&&$("batt").value)p.batt=Number($("batt").value);
   if(file){p.img="images/"+id+"-"+Date.now().toString(36)+".jpg";
     await gh(p.img,{method:"PUT",body:JSON.stringify({message:"Add image",content:await shrink(file)})})}
