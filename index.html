@@ -48,6 +48,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .phone::before{content:"";position:absolute;top:5px;left:50%;translate:-50%;width:22px;height:6px;border-radius:6px;background:#0a0a0a}
 .acc{font:800 17px var(--display);color:var(--brand);text-align:center}
 .card h3{font-size:15px}
+#reviews{margin-block:20px}.rev{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:2px}.rev b{font-size:15px}.rev .st{color:#e0a100;letter-spacing:2px}
+#revForm{display:grid;gap:8px;margin-top:12px}#revForm textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;resize:vertical;background:var(--bg);color:var(--ink)}
 .was{font-size:14px;font-weight:400;color:#777;margin-inline-end:8px}
 .offertag{position:absolute;top:10px;inset-inline-end:10px;background:#d93a3a;color:#fff;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700}
 .sharebtn{background:none;border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
@@ -146,6 +148,20 @@ a{text-decoration:underline}a.btn{text-decoration:none}
 </main>
 
 <a class="wafab" data-wa="مرحبا، بدي أستفسر عن شي من موقع Siri Store">واتساب</a>
+<section class="wrap" id="reviews" hidden>
+  <div class="box">
+    <h2>آراء الزبائن <span id="avg" class="meta"></span></h2>
+    <div id="revList"></div>
+    <form id="revForm" onsubmit="return false">
+      <h3>اكتب رأيك</h3>
+      <input id="rvName" maxlength="30" placeholder="اسمك" aria-label="اسمك">
+      <select id="rvStars" aria-label="التقييم"><option value="5">★★★★★ ممتاز</option><option value="4">★★★★ جيد جداً</option><option value="3">★★★ جيد</option><option value="2">★★ مقبول</option><option value="1">★ سيئ</option></select>
+      <textarea id="rvText" maxlength="300" rows="3" placeholder="شو رأيك بالمحل أو بالخدمة؟" aria-label="رأيك"></textarea>
+      <button type="button" class="btn primary" id="rvBtn">أرسل رأيك</button>
+      <p class="note" id="rvSt" role="status"></p>
+    </form>
+  </div>
+</section>
 <footer><div class="wrap">
   <div>الدوام: من 12 ظهراً حتى 10 مساءً</div>
   <div>للتواصل: <a class="ltr" data-wa="مرحباً Siri Store">+963 955 400 924</a></div>
@@ -153,6 +169,7 @@ a{text-decoration:underline}a.btn{text-decoration:none}
   <div><a href="admin.html">دخول المدير</a></div>
 </div></footer>
 
+<script src="config.js"></script>
 <script>
 const PHONE="963955400924";
 const TABS=[["","الكل"],["offer","عروض"],["new","هواتف جديدة"],["used","هواتف مستعملة"],["acc","إكسسوارات وكفرات"],["elec","إلكترونيات"],["digi","منتجات رقمية"],["#fix","صيانة"],["#trade","تبديل"]];
@@ -222,6 +239,27 @@ async function track(){const r=$("tRes");r.textContent="";
     r.textContent=f?ST[f.status||"fixing"]+(f.device?" ("+f.device+")":"")+(f.updated?" — آخر تحديث "+f.updated:""):"ما لقينا جهاز بهالمعلومات. تأكد من رقم الفاتورة ورقم الهاتف."}
   catch(e){r.textContent="ما قدرنا نتحقق هلأ. حاول مرة ثانية."}}
 $("tBtn").onclick=track;$("tBtn").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();track()}};
+(()=>{const F=window.FB||{};if(!F.project||!F.key)return;
+  const B="https://firestore.googleapis.com/v1/projects/"+F.project+"/databases/(default)/documents",K="?key="+encodeURIComponent(F.key);
+  const day=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Damascus"}).format(new Date());
+  try{if(localStorage.getItem("siriVisit")!==day){localStorage.setItem("siriVisit",day);
+    const D="projects/"+F.project+"/databases/(default)/documents/stats/";
+    fetch(B+":commit"+K,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({writes:["total","d-"+day].map(n=>({transform:{document:D+n,fieldTransforms:[{fieldPath:"n",increment:{integerValue:"1"}}]}}))})}).catch(()=>{})}}catch(e){}
+  const draw=list=>{const box=$("revList");
+    $("avg").textContent=list.length?"★ "+(list.reduce((s,r)=>s+r.stars,0)/list.length).toFixed(1)+" ("+list.length+")":"";
+    box.replaceChildren(...(list.length?list:[el("p","meta","كون أول من يكتب رأيه.")]).map(r=>{if(!r.name)return r;const d=el("div","rev");d.append(el("b","",r.name),el("span","st","★".repeat(r.stars)+"☆".repeat(5-r.stars)),el("span","",r.text));return d}))};
+  const load=()=>Promise.all([fetch(B+"/reviews"+K+"&pageSize=100&orderBy=ts%20desc").then(r=>r.json()),fetch("hidden.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([d,h])=>{
+    draw((d.documents||[]).map(x=>({id:x.name.split("/").pop(),name:x.fields.name.stringValue,stars:Number(x.fields.stars.integerValue),text:x.fields.text.stringValue})).filter(r=>!h.includes(r.id)));$("reviews").hidden=false}).catch(()=>{});
+  load();let busy=false;
+  $("rvBtn").onclick=async()=>{if(busy)return;const st=$("rvSt"),n=$("rvName").value.trim(),t=$("rvText").value.trim();
+    if(!n||t.length<3){st.textContent="اكتب اسمك ورأيك.";return}
+    let last=0;try{last=Number(localStorage.getItem("siriRev")||0)}catch(e){}
+    if(Date.now()-last<60000){st.textContent="استنى شوي قبل ما ترسل رأي ثاني.";return}
+    busy=true;st.textContent="عم نرسل…";
+    try{const r=await fetch(B+"/reviews"+K,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({fields:{name:{stringValue:n},stars:{integerValue:$("rvStars").value},text:{stringValue:t},ts:{integerValue:String(Date.now())}}})});
+      if(!r.ok)throw 0;try{localStorage.setItem("siriRev",Date.now())}catch(e){}
+      st.textContent="شكراً، انضاف رأيك.";$("rvText").value="";load()}
+    catch(e){st.textContent="ما انرسل رأيك. جرّب مرة ثانية."}busy=false}})();
 fetch("products.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   ITEMS=d.map(i=>i.cat==="case"?{...i,cat:"acc"}:i);state="ok";
   new Set(d.map(i=>i.brand).filter(Boolean)).forEach(b=>$("brand").append(el("option","",b)));render()
