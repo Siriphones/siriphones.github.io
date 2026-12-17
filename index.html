@@ -207,7 +207,7 @@ $("bookBtn").addEventListener("click",e=>{const t=now(),d=$("bDate").value;
   $("bErr").textContent=msg;if(msg)e.preventDefault();else book()});
 ["q","brand","sort"].forEach(i=>$(i).addEventListener("input",render));
 setCat("");
-function clock(){const h=Number(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:"Asia/Damascus"}).format(new Date()));$("open").textContent=h>=12&&h<22?"مفتوح هلأ.":"مسكّر هلأ."}
+function clock(){const h=Number(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:"Asia/Damascus"}).format(new Date()));$("open").textContent=h>=12&&h<22?"فاتح هلق.":"مسكّر هلق."}
 clock();setInterval(clock,60000);
 const ND=s=>String(s).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
 async function trackKey(inv,ph){const i=ND(inv).replace(/\s+/g,"").toUpperCase(),p=ND(ph).replace(/\D/g,"").slice(-9);
